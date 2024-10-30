@@ -1,10 +1,10 @@
 <?php
-
 namespace App\Http\Controllers\Auth;
-
 use App\Http\Controllers\Controller;
+use App\Models\User; // Asegúrate de importar el modelo User
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
@@ -36,6 +36,35 @@ class LoginController extends Controller
             'email' => __('Usuario o contraseña incorrectos'),
         ]);
     }
+    
+    public function loginAuthApi(Request $request)
+    {
+
+        $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
+
+        if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+            // Obtener el usuario autenticado
+            $user = Auth::user();
+            
+            $token = $request->user()->createToken('MiToken');
+            return response()->json([
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'photo' => $user->photo,
+                'token' => $token->plainTextToken,
+                'status' => "success"
+            ]);
+        }
+        throw ValidationException::withMessages([
+            'email' => __('Usuario o contraseña incorrectos'),
+        ]);
+    }
+
 
     /**
      * Handle logout request.
