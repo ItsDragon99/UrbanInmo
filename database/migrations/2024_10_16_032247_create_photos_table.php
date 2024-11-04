@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('photos', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('id_propiedad')->constrained('real_estate')->onDelete('cascade');
+            $table->foreignId('id_real_estate')->constrained('real_estate')->onDelete('cascade');
             $table->string('photo');
 
             $table->timestamps();
