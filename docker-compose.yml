@@ -1,0 +1,44 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        INSTALL_DEV: "true"
+    image: urbaninmo:latest
+    ports:
+      - "${APP_PORT:-8000}:80"
+    environment:
+      APP_NAME: UrbanInmo
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:${APP_PORT:-8000}
+      APP_LOCALE: es
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: urbaninmo
+      DB_USERNAME: urbaninmo
+      DB_PASSWORD: secret
+    volumes:
+      - storage:/var/www/html/storage/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:13-alpine
+    environment:
+      POSTGRES_DB: urbaninmo
+      POSTGRES_USER: urbaninmo
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U urbaninmo -d urbaninmo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+  storage:
