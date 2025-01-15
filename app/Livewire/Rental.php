@@ -7,8 +7,8 @@ use App\Http\Controllers\RealEstateController;
 use App\Models\Address;
 use Illuminate\Http\Request;
 use App\Models\RealEstate;
-use App\Models\Messages;
-use App\Models\Photos;
+use App\Models\Message;
+use App\Models\Photo;
 use App\Models\User;
 
 
@@ -28,7 +28,7 @@ class Rental extends Component
     public $has_garden;
     public $has_patio;
 
-    public $id_address;
+    public $address_id;
     public $price;
     public $is_occupied;
     public $pdf;
@@ -51,8 +51,8 @@ class Rental extends Component
     {
         $this->rentalId = $rentalId;
         $rental = RealEstate::find($this->rentalId);
-        $address = Address::find($rental->id_address);
-        $photo = Photos::where('id_real_estate', $rental->id)->get();
+        $address = Address::find($rental->address_id);
+        $photo = Photo::where('real_estate_id', $rental->id)->get();
 
         $this->user_id = $rental->user_id;
         $this->title = $rental->title;
@@ -69,7 +69,7 @@ class Rental extends Component
         $this->pdf = $rental->pdf;
         $this->created_at = $rental->created_at;
         $this->updated_at = $rental->updated_at;
-        $this->id_address = $rental->id_address;
+        $this->address_id = $rental->address_id;
         $this->address = $address->address;
         $this->zipcode = $address->zipcode;
         $this->city = $address->city;

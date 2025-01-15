@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Messages;
+use App\Models\Message;
 use Illuminate\Contracts\Support\ValidatedData;
 
 class MessagesController extends Controller
@@ -17,12 +17,12 @@ class MessagesController extends Controller
             'user_id' => 'required|integer|exists:users,id' 
         ]);
         $user_id = $validatedData['user_id'];
-        $messages = Messages::where('user_id', $user_id)->get();
+        $messages = Message::where('user_id', $user_id)->get();
         return response()->json(["status" => "success", "messages" => $messages], 200);
     }
     public function showAllMessages()
     {
-       $messages = Messages::all();
+       $messages = Message::all();
         return response()->json(["status" => "success", "messages" => $messages], 200);
     }
     
@@ -41,7 +41,7 @@ class MessagesController extends Controller
             'user_id' => 'required|exists:users,id' 
         ]);
 
-        $message = Messages::create($validatedData);
+        $message = Message::create($validatedData);
 
         if (!$message) {
             return response()->json(["status" => "error"], 500); 
@@ -58,7 +58,7 @@ class MessagesController extends Controller
             'id' => 'required|integer|exists:messages,id' 
         ]);
         $id = $validatedData['id'];
-        $message = Messages::find($id);
+        $message = Message::find($id);
         if (!$message) {
             return response()->json(["status" => "error", "message" => "Message not found"], 404);
         }

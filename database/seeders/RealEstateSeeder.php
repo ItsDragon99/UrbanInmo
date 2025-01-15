@@ -25,7 +25,7 @@ class RealEstateSeeder extends Seeder
             'has_garage' => true,
             'has_garden' => true,
             'has_patio' => true,
-            'id_address' => 1,
+            'address_id' => 1,
             'price' => 1300000,
             'is_occupied' => false,
         ]);
@@ -41,7 +41,7 @@ class RealEstateSeeder extends Seeder
             'has_garage' => true,
             'has_garden' => false,
             'has_patio' => false,
-            'id_address' => 2,
+            'address_id' => 2,
             'price' => 20000,
             'is_occupied' => false,
         ]);
@@ -57,7 +57,7 @@ class RealEstateSeeder extends Seeder
             'has_garage' => true,
             'has_garden' => false,
             'has_patio' => true,
-            'id_address' => 3,
+            'address_id' => 3,
             'price' => 17000,
             'is_occupied' => false,
         ]);
@@ -73,7 +73,7 @@ class RealEstateSeeder extends Seeder
             'has_garage' => true,
             'has_garden' => false,
             'has_patio' => false,
-            'id_address' => 4,
+            'address_id' => 4,
             'price' => 20000,
             'is_occupied' => false,
         ]);
@@ -89,7 +89,7 @@ class RealEstateSeeder extends Seeder
             'has_garage' => true,
             'has_garden' => true,
             'has_patio' => true,
-            'id_address' => 5,
+            'address_id' => 5,
             'price' => 800000,
             'is_occupied' => false,
         ]);

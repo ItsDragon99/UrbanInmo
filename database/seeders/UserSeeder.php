@@ -15,7 +15,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         //6 usuarios
-        User::create([
+        User::forceCreate([
             'name' => 'José Alvarado',
             'email' => 'AlvaradoJose@example.com',
             'password' => Hash::make('password123'), 
@@ -23,7 +23,7 @@ class UserSeeder extends Seeder
             'role' => 'admin',
             'photo' => 'ratero.png', 
         ]);
-        User::create([
+        User::forceCreate([
             'name' => 'Evelio Alvarez',
             'email' => 'Evelio@example.com',
             'password' => Hash::make('password123'), 
@@ -31,7 +31,7 @@ class UserSeeder extends Seeder
             'role' => 'user',
             'photo' => 'Evelio.jpg', 
         ]);
-        User::create([
+        User::forceCreate([
             'name' => 'Oliver Mondragon',
             'email' => 'Oliver@example.com',
             'password' => Hash::make('password123'), 
@@ -39,7 +39,7 @@ class UserSeeder extends Seeder
             'role' => 'admin',
             'photo' => 'yo.jpg', 
         ]);
-        User::create([
+        User::forceCreate([
             'name' => 'Emiliano Flores',
             'email' => 'Emiliano@example.com',
             'password' => Hash::make('password123'), 
@@ -47,7 +47,7 @@ class UserSeeder extends Seeder
             'role' => 'user',
             'photo' => 'Emi.jpg', 
         ]);
-        User::create([
+        User::forceCreate([
             'name' => 'Carlos Cardona',
             'email' => 'Jorge@example.com',
             'password' => Hash::make('password123'), 
@@ -55,7 +55,7 @@ class UserSeeder extends Seeder
             'role' => 'user',
             'photo' => 'Cardona.jpg', 
         ]);
-        User::create([
+        User::forceCreate([
             'name' => 'Rodrigo Salgado',
             'email' => 'Rodrigo@example.com',
             'password' => Hash::make('password123'), 

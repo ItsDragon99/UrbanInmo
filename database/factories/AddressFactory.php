@@ -4,29 +4,20 @@ namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Address>
- */
+/** @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Address> */
 class AddressFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public function definition(): array
     {
         return [
-            //! aqui marca error en el test debido a que no
-            //! se permite que la base de datos genere un id auto-incremental conforme a la configuración en la migració
-            // 'id' => uniqid(),
             'address' => $this->faker->address(),
             'zipcode' => $this->faker->postcode(),
             'city' => $this->faker->city(),
             'state' => $this->faker->state(),
             'country' => $this->faker->country(),
-            'x' => $this->faker->latitude(),  
-            'y' => $this->faker->longitude(), 
+            'x' => $this->faker->latitude(14, 32),
+            'y' => $this->faker->longitude(-117, -86),
         ];
     }
 }

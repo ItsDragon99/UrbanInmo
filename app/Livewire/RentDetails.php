@@ -3,7 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\RealEstate;
-use App\Models\Rentals;
+use App\Models\Rental;
 
 use App\Models\User;
 use Livewire\Component;
@@ -59,7 +59,7 @@ class RentDetails extends Component
     public function refreshRental($realEstateId = null, $rentalID = null)
     {
         $this->users = User::all();
-        $rental = Rentals::find($rentalID);
+        $rental = Rental::find($rentalID);
         if ($rental) {
             $this->searchUserFinal = User::find($rental->user_id);
             $this->userSearch = $this->searchUserFinal->name;
@@ -97,10 +97,10 @@ class RentDetails extends Component
     }
     public function updateRent()
     {
-        $rent = Rentals::find($this->rentalID);
+        $rent = Rental::find($this->rentalID);
         $rent->update([
             'user_id' => $this->searchUserFinal->id,
-            'id_real_estate' => $this->realEstateId,
+            'real_estate_id' => $this->realEstateId,
             'rent_start' => $this->rentStart,
             'rent_end' => $this->rentEnd,
             'reason_end' => $this->reasonEnd,
@@ -108,9 +108,9 @@ class RentDetails extends Component
     }
     public function saveRent()
     {
-        $rent = Rentals::create([
+        $rent = Rental::create([
             'user_id' => $this->searchUserFinal->id,
-            'id_real_estate' => $this->realEstateId,
+            'real_estate_id' => $this->realEstateId,
             'rent_start' => $this->rentStart,
             'rent_end' => $this->rentEnd,
             'reason_end' => $this->reasonEnd,

@@ -51,7 +51,7 @@ class AddressController extends Controller
     // ! ---Oliver
     public function show(Request $request)
     {
-        $address = Address::find($request->input('id_address'));
+        $address = Address::find($request->input('address_id'));
         return $address;
     }
 
@@ -60,9 +60,9 @@ class AddressController extends Controller
      */
     public function update(Request $request)
     {
-        // $address = Address::find($request->input('id_address'));
-        $id_address = $request->input('id_address');
-        $address = Address::find($id_address);
+        // $address = Address::find($request->input('address_id'));
+        $address_id = $request->input('address_id');
+        $address = Address::find($address_id);
 
         if (!$address) {
             return [
@@ -93,8 +93,8 @@ class AddressController extends Controller
     public function destroy(Request $request)
     {
         try {
-            $id_address = $request->input('id_address');
-            $address = Address::find($id_address);
+            $address_id = $request->input('address_id');
+            $address = Address::find($address_id);
 
             if (!$address) {
                 // return ["addd" => $address];

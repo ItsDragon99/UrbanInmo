@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Photos;
+use App\Models\Photo;
 use Illuminate\Support\Facades\Storage;
 
 class PhotosController extends Controller
@@ -11,7 +11,7 @@ class PhotosController extends Controller
     // ! Este controller se hizo para hacer codigo fuera de RealEstateController
     public function index()
     {
-        $photos = Photos::all();
+        $photos = Photo::all();
         return response()->json($photos);
     }
     public function newImage(Request $request)
@@ -31,9 +31,9 @@ class PhotosController extends Controller
         }
         $filename = 'photo-' . time() . '.' . $extension;
         $filePath = Storage::disk('public')->put('photos/' . $filename, $file);
-        $photo = new Photos();
+        $photo = new Photo();
         $photo->photo = $filename;
-        $photo->id_real_estate = $request->id_real_estate;
+        $photo->real_estate_id = $request->real_estate_id;
         $photo->save();
 
         return response()->json([
@@ -83,12 +83,12 @@ class PhotosController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'id_real_estate' => 'required|exists:real_estate,id',
+            'real_estate_id' => 'required|exists:real_estate,id',
             'photo' => 'required|string',
         ]);
 
-        $photo = Photos::create([
-            'id_real_estate' => $request->id_real_estate,
+        $photo = Photo::create([
+            'real_estate_id' => $request->real_estate_id,
             'photo' => $request->photo,
         ]);
 
@@ -97,7 +97,7 @@ class PhotosController extends Controller
 
     public function show(Request $request)
     {
-        $photos = Photos::where('id_real_estate', $request->input('id_real_estate'))->get();
+        $photos = Photo::where('real_estate_id', $request->input('real_estate_id'))->get();
         return $photos;
     }
 
@@ -111,7 +111,7 @@ class PhotosController extends Controller
     public function deleteSpecificPhoto(Request $request)
     {
         $photo = $request->input('photo');
-        $photo = Photos::where('photo', $photo)->first();
+        $photo = Photo::where('photo', $photo)->first();
         if (!$photo) {
             return ['status' => 'error', 'message' => $photo];
         }
@@ -123,8 +123,8 @@ class PhotosController extends Controller
     public function deleteAllPhotos(Request $request)
     {
         try {
-            $id_real_estate = $request->input('id_real_estate');
-            $photos = Photos::where('id_real_estate', $id_real_estate)->get();
+            $real_estate_id = $request->input('real_estate_id');
+            $photos = Photo::where('real_estate_id', $real_estate_id)->get();
 
             if (!$photos) {
                 return ['status' => 'error'];

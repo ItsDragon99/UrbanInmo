@@ -2,37 +2,36 @@
 
 namespace Database\Factories;
 
+use App\Models\Address;
+use App\Models\RealEstate;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\RealEstate>
- */
+/** @extends Factory<RealEstate> */
 class RealEstateFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'user_id' => uniqid(),
+            'user_id' => User::factory(),
+            'address_id' => Address::factory(),
             'title' => $this->faker->sentence(3),
-            'description' => $this->faker->sentence(10),
+            'description' => $this->faker->paragraph(),
             'size' => $this->faker->randomFloat(2, 50, 500),
-            'rooms' => $this->faker->numberBetween(1, 10),
-            'bathrooms' => $this->faker->numberBetween(1, 5),
-            'type' => $this->faker->randomElement(['Casa', 'Departamento', 'Oficina']),
+            'rooms' => $this->faker->numberBetween(1, 6),
+            'bathrooms' => $this->faker->numberBetween(1, 4),
+            'type' => $this->faker->randomElement(RealEstate::TYPES),
             'has_garage' => $this->faker->boolean(),
             'has_garden' => $this->faker->boolean(),
             'has_patio' => $this->faker->boolean(),
-            'id_address' => uniqid(),
-            'price' => $this->faker->randomNumber(6),
-            // 'price' => "$1,600,000",
-            'is_occupied' => $this->faker->boolean(),
-            'pdf' => $this->faker->word() . '.pdf',
-            
+            'price' => $this->faker->numberBetween(5, 60) * 1000,
+            'is_occupied' => false,
+            'pdf' => null,
         ];
+    }
+
+    public function occupied(): static
+    {
+        return $this->state(['is_occupied' => true]);
     }
 }

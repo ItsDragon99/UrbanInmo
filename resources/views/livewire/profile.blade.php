@@ -191,7 +191,7 @@
                                     </div>
                                 @else
                                     <div class="mt-4">
-                                        @livewire('create-comment', ['id_rentals' => $rental->id], key($rental->id))
+                                        @livewire('create-comment', ['rental_id' => $rental->id], key($rental->id))
                                     </div>
                                 @endif
                             </div>

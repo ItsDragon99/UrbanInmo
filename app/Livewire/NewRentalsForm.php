@@ -6,7 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Address;
 use App\Models\RealEstate;
-use App\Models\Photos;
+use App\Models\Photo;
 // use Illuminate\Container\Attributes\Storage;
 use Illuminate\Support\Facades\Storage;
 
@@ -136,7 +136,7 @@ class NewRentalsForm extends Component
         $this->dispatch("realEstateUpdated");
     }
 
-    public function newPhoto($id_real_estate)
+    public function newPhoto($real_estate_id)
     {
         $photoNames = [];
         if ($this->photo) {
@@ -147,8 +147,8 @@ class NewRentalsForm extends Component
         }
         $this->photo = $photoNames;
         foreach ($this->photo as $photoFile) {
-            Photos::create([
-                'id_real_estate' => $id_real_estate,
+            Photo::create([
+                'real_estate_id' => $real_estate_id,
                 'photo' => $photoFile
             ]);
         }
@@ -170,7 +170,7 @@ class NewRentalsForm extends Component
             'x' => $this->x,
             'y' => $this->y,
         ]);
-        $id_address = $address->id;
+        $address_id = $address->id;
 
         $realEstates = RealEstate::create([
             'user_id' => $this->user_id,
@@ -183,7 +183,7 @@ class NewRentalsForm extends Component
             'has_garage' => $this->has_garage,
             'has_garden' => $this->has_garden,
             'has_patio' => $this->has_patio,
-            'id_address' => $id_address,
+            'address_id' => $address_id,
             'price' => $this->price,
             'is_occupied' => $this->is_occupied,
         ]);
@@ -193,13 +193,13 @@ class NewRentalsForm extends Component
 
     public function deletePhoto($photoId)
     {
-        $photo = Photos::find($photoId);
+        $photo = Photo::find($photoId);
         $photoName = $photo->photo;
         Storage::disk('public')->delete('photos/' . $photoName);
         $photo->delete();
         $this->photosAlreadySave = $this->photosAlreadySave->except($photoId);
         
-        //$this->photosAlreadySave = Photos::where('id_real_estate', $this->realEstateId)->get();
+        //$this->photosAlreadySave = Photo::where('real_estate_id', $this->realEstateId)->get();
     }
 
     public function updateRealEstate()
@@ -230,7 +230,7 @@ class NewRentalsForm extends Component
             'has_garage' => $this->has_garage,
             'has_garden' => $this->has_garden,
             'has_patio' => $this->has_patio,
-            'id_address' => $address->id,
+            'address_id' => $address->id,
             'price' => $this->price,
             'is_occupied' => $this->is_occupied,
         ]);

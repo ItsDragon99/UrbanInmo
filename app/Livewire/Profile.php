@@ -2,10 +2,10 @@
 
 namespace App\Livewire;
 
-use App\Models\Comments;
-use App\Models\Messages;
+use App\Models\Comment;
+use App\Models\Message;
 use App\Models\RealEstate;
-use App\Models\Rentals;
+use App\Models\Rental;
 use App\Models\User;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
@@ -24,26 +24,26 @@ class Profile extends Component
     #[On('realEstateUpdated')]
     public function mount()
     {
-        $this->messages = Messages::where('user_id', Auth::user()->id)->get();
+        $this->messages = Message::where('user_id', Auth::user()->id)->get();
         $this->realEstates = RealEstate::with(['address', 'photos'])
             ->where('user_id', Auth::user()->id)
             ->get();
         $this->selectedProperty = $this->realEstates->first();
-        $rentals = Rentals::where('user_id', Auth::user()->id)->get();
-        $comments = Comments::where('user_id', Auth::user()->id)->get();
+        $rentals = Rental::where('user_id', Auth::user()->id)->get();
+        $comments = Comment::where('user_id', Auth::user()->id)->get();
 
         $this->rentWithComment = $rentals;
 
         foreach ($this->rentWithComment as $rental) {
-            $rental->comment = $comments->where('id_rentals', $rental->id)->first();
+            $rental->comment = $comments->where('rental_id', $rental->id)->first();
         }
         // var_dump($comments);
         // var_dump($this->rentWithComment);
     }
-    public function loadRealEstateTitle($id_rentals)
+    public function loadRealEstateTitle($rental_id)
     {
         $rentalRealEstate = RealEstate::find(
-            Rentals::find($id_rentals)->id_real_estate
+            Rental::find($rental_id)->real_estate_id
         );
         return $this->rentalRealEstate = $rentalRealEstate->title;
     }
@@ -51,13 +51,13 @@ class Profile extends Component
     public function updatePropertyInfo($propertyId)
     {
         $this->selectedProperty = $this->realEstates->find($propertyId);
-        $rentals = Rentals::where('user_id', Auth::user()->id)->get();
-        $comments = Comments::where('user_id', Auth::user()->id)->get();
+        $rentals = Rental::where('user_id', Auth::user()->id)->get();
+        $comments = Comment::where('user_id', Auth::user()->id)->get();
 
         $this->rentWithComment = $rentals;
 
         foreach ($this->rentWithComment as $rental) {
-            $rental->comment = $comments->where('id_rentals', $rental->id)->first();
+            $rental->comment = $comments->where('rental_id', $rental->id)->first();
         }
     }
 

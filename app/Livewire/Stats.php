@@ -2,10 +2,10 @@
 
 namespace App\Livewire;
 
-use App\Models\Comments;
+use App\Models\Comment;
 use App\Models\RealEstate;
 use Livewire\Component;
-use App\Models\Rentals;
+use App\Models\Rental;
 use App\Models\User;
 
 class Stats extends Component
@@ -23,7 +23,7 @@ class Stats extends Component
         //     ['id' => '4', 'user_id' => '4', 'name' => 'Rental 4', 'rent_start' => '2024-23-02', 'rent_end' => '2024-31-12', 'reason_end' => null, 'created_at' => '24-12-10T10:50:17.000000Z', 'updated_at' => '24-12-10T10:50:17.000000Z'],
         //     ['id' => '5', 'user_id' => '5', 'name' => 'Rental 5', 'rent_start' => '2024-04-12', 'rent_end' => '2024-31-12', 'reason_end' => null, 'created_at' => '24-12-10T10:52:09.000000Z', 'updated_at' => '24-12-10T10:52:09.000000Z'],
         // ];
-        $rentals = Rentals::where('id_real_estate', $rentalID)->get();
+        $rentals = Rental::where('real_estate_id', $rentalID)->get();
         $rentals = $rentals->filter(function ($rental) {
             return !is_null($rental->rent_end) && $rental->rent_end !== '';
         });
@@ -31,7 +31,7 @@ class Stats extends Component
         foreach ($rentals as $rental) {
             $count++;
             $rental->name = "Rental " . $count;
-            $rental->comments = Comments::where('id_rentals', $rental->id)->get();
+            $rental->comments = Comment::where('rental_id', $rental->id)->get();
             foreach ($rental->comments as $comment) {
                 $comment->user_name = User::where('id', $rental->user_id)->first()->name;
                 $comment->user_photo = User::where('id', $rental->user_id)->first()->photo;

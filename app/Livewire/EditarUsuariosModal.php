@@ -61,13 +61,13 @@ class EditarUsuariosModal extends Component
         $this->validate();
         $photoName = $this->updatedPhoto();
         $user = User::find($this->userId);
-        $user->update([
+        $user->forceFill([
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
             'role' => $this->role,
             'photo' => $photoName,
-        ]);
+        ])->save();
         $this->tagEdito = true;
         $this->dispatch('editarUsuario');
     }

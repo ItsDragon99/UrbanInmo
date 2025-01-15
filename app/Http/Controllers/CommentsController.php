@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Comments;
+use App\Models\Comment;
 use Illuminate\Http\Request;
 
 class CommentsController extends Controller
 {
     public function listAllComments()
     {
-        return Comments::all();
+        return Comment::all();
     }
 
     public function createComment(Request $request)
@@ -17,13 +17,13 @@ class CommentsController extends Controller
         $validatedData = $request->validate([
             'comment' => 'required|string|max:255',
             'user_id' => 'required|integer|exists:users,id',
-            'id_rentals' => 'required|integer|exists:rentals,id',
+            'rental_id' => 'required|integer|exists:rentals,id',
             'rating' => 'required|integer|min:1|max:5',
         ]);
-        $comment = Comments::create([
+        $comment = Comment::create([
             'comment' => $validatedData['comment'],
             'user_id' => $validatedData['user_id'],
-            'id_rentals' => $validatedData['id_rentals'],
+            'rental_id' => $validatedData['rental_id'],
             'rating' => $validatedData['rating'],
         ]);
         if ($comment) {

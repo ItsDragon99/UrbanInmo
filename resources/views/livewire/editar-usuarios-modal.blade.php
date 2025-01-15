@@ -1,6 +1,6 @@
 <div>
     <button
-        wire:click="openModal({{ $user->id }}, '{{ $user->name }}', '{{ $user->email }}', '{{ $user->phone }}', '{{ $user->role }}', '{{ $user->photo }}')"
+        wire:click="openModal({{ $user->id }}, '{{ $user->name }}', '{{ $user->email }}', '{{ $user->phone }}', '{{ $user->role->value }}', '{{ $user->photo }}')"
         class="text-purple-700 hover:text-white border border-purple-700 hover:bg-purple-800 focus:ring-4 focus:outline-none focus:ring-purple-300 font-medium rounded-lg text-sm px-6 py-3 text-center me-2 mb-2 transition duration-300 transform hover:scale-105 hover:shadow-lg dark:border-purple-400 dark:text-purple-400 dark:hover:text-white dark:hover:bg-purple-500 dark:focus:ring-purple-900 w-full">
         Editar
     </button>
@@ -48,7 +48,7 @@
                     @enderror
 
                     <!-- Rol -->
-                    @if (Auth::user()->role === 'admin')
+                    @if (Auth::user()->isAdmin())
                         <div class="flex flex-col md:flex-row items-center mb-4 space-x-4" class="block">
                             <label for="role" class="text-md text-gray-900 dark:text-white w-1/4">Rol:</label>
                             <select

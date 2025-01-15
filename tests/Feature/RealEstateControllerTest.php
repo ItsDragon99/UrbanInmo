@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Address;
-use App\Models\Photos;
+use App\Models\Photo;
 use App\Models\RealEstate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,11 +35,11 @@ class RealEstateControllerTest extends TestCase
         $realestate = RealEstate::factory(
             [
                 'user_id' => $user->id,
-                'id_address' => $address->id,
+                'address_id' => $address->id,
             ]
         )->create();
-        $photos = Photos::factory([
-            "id_real_estate" => $realestate->id
+        $photos = Photo::factory([
+            "real_estate_id" => $realestate->id
 
         ])->create();
         // $response = $this->getJson('/api/listAllRealEstates');
@@ -58,12 +58,12 @@ class RealEstateControllerTest extends TestCase
 
         $realestate = RealEstate::factory([
             'user_id' => $user->id,
-            'id_address' => $address->id,
+            'address_id' => $address->id,
             'price' => "123456.00 "
         ])->create();
 
-        $photos = Photos::factory([
-            'id_real_estate' => $realestate->id,
+        $photos = Photo::factory([
+            'real_estate_id' => $realestate->id,
         ])->create();
 
         $filterRealEstate = [
@@ -138,18 +138,18 @@ class RealEstateControllerTest extends TestCase
 
         $realEstate = RealEstate::factory()->create([
             'user_id' => $user->id,
-            'id_address' => $address->id,
+            'address_id' => $address->id,
             'price' => "123456.00"
         ]);
 
-        Photos::factory()->create([
-            'id_real_estate' => $realEstate->id,
+        Photo::factory()->create([
+            'real_estate_id' => $realEstate->id,
         ]);
 
         $response = $this->withHeaders([
             'Authorization' => 'Bearer ' . $token,
         ])->postJson('/api/deleteRental', [
-            'id_real_estate' => $realEstate->id,
+            'real_estate_id' => $realEstate->id,
         ]);
 
         $response->assertStatus(200);
@@ -172,16 +172,16 @@ class RealEstateControllerTest extends TestCase
 
     //     $realEstate = RealEstate::factory()->create([
     //         'user_id' => $user->id,
-    //         'id_address' => $address->id,
+    //         'address_id' => $address->id,
     //         'price' => "123456.00"
     //     ]);
 
-    //     Photos::factory()->create([
-    //         'id_real_estate' => $realEstate->id,
+    //     Photo::factory()->create([
+    //         'real_estate_id' => $realEstate->id,
     //     ]);
 
     //     $updatedRealEstateData = [
-    //         'id_real_estate' => $realEstate->id,
+    //         'real_estate_id' => $realEstate->id,
     //         'user_id' => $user->id,
     //         'title' => 'Apartamento con vista a la ciudad - actualizado',
     //         'description' => 'Apartamento moderno de 2 habitaciones en el piso 10, con vistas panorámicas de la ciudad. Ahora incluye acceso a gimnasio.',
@@ -225,7 +225,7 @@ class RealEstateControllerTest extends TestCase
     //     ]);
 
     //     $this->assertDatabaseHas('photos', [
-    //         'id_real_estate' => $realEstate->id,
+    //         'real_estate_id' => $realEstate->id,
     //         'photo' => 'url_foto_vista_1_actualizada.jpg',
     //     ]);
     // }

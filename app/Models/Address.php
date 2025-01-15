@@ -4,14 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Address extends Model
 {
-     
+    /** @use HasFactory<\Database\Factories\AddressFactory> */
     use HasFactory;
-    protected $table = 'address';
-    protected $primaryKey = 'id';
-    public $incrementing = true;
 
     protected $fillable = [
         'address',
@@ -20,6 +18,19 @@ class Address extends Model
         'state',
         'country',
         'x',
-        'y'
+        'y',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'x' => 'float',
+            'y' => 'float',
+        ];
+    }
+
+    public function realEstate(): HasOne
+    {
+        return $this->hasOne(RealEstate::class, 'address_id');
+    }
 }

@@ -26,7 +26,7 @@
                             </td>
                             <td class="px-4 py-2 text-gray-900 dark:text-gray-300">{{ $user->email }}</td>
                             <td class="px-4 py-2 text-gray-900 dark:text-gray-300">{{ $user->phone }}</td>
-                            <td class="px-4 py-2 text-gray-900 dark:text-gray-300">{{ $user->role }}</td>
+                            <td class="px-4 py-2 text-gray-900 dark:text-gray-300">{{ $user->role->label() }}</td>
                             <td class="px-4 py-2 flex flex-row justify-evenly">
                                 @livewire('editar-usuarios-modal', ['user' => $user])
                                 @livewire('confirmar-borrar-modal', ['user' => $user])

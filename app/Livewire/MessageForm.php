@@ -4,7 +4,7 @@ namespace App\Livewire;
 
 use Livewire\Component;
 use App\Http\Controllers\MessagesController;
-use App\Models\Messages;
+use App\Models\Message;
 use App\Models\User;
 
 use Illuminate\Http\Request;
@@ -38,7 +38,7 @@ class MessageForm extends Component
     public function submit()
     {
         $this->validate();
-        Messages::create([
+        Message::create([
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,

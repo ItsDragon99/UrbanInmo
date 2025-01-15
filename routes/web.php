@@ -1,6 +1,5 @@
 <?php
 
-use App\Livewire\Rentals;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Support\Facades\Route;
@@ -47,7 +46,7 @@ Route::middleware([
 
 
     Route::get('/admin-dashboard', function () {
-        if (Auth::user()->role === 'admin' || Auth::user()->role === 'mod') {
+        if (Auth::user()->isStaff()) {
             return view('admin-dash');
         }
         return view('errors.404');

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\RealEstate;
 
 use App\Models\Address;
-use App\Models\Photos;
+use App\Models\Photo;
 use App\Http\Controllers\AddressController;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -40,7 +40,7 @@ class RealEstateController extends Controller
                 'has_garage' => 'required|boolean',
                 'has_garden' => 'required|boolean',
                 'has_patio' => 'required|boolean',
-                'id_address' => 'required|integer',
+                'address_id' => 'required|integer',
                 'price' => 'required|numeric',
                 'is_occupied' => 'required|boolean',
                 'pdf' => 'nullable|string',
@@ -175,8 +175,8 @@ class RealEstateController extends Controller
 
         $fullRealEstate = $realEstates->map(function ($realEstate) {
 
-            $address = $this->addressController->show(new Request(['id_address' =>  $realEstate->id_address]));
-            $photos = $this->photosController->show(new Request(['id_real_estate' => $realEstate->id]));
+            $address = $this->addressController->show(new Request(['address_id' =>  $realEstate->address_id]));
+            $photos = $this->photosController->show(new Request(['real_estate_id' => $realEstate->id]));
             $realEstate->address = $address ? $address : null;
             $realEstate->photos = $photos ? $photos : null;
 
@@ -211,8 +211,8 @@ class RealEstateController extends Controller
 
         $fullRealEstate = $realEstates->map(function ($realEstate) {
 
-            $address = $this->addressController->show(new Request(['id_address' =>  $realEstate->id_address]));
-            $photos = $this->photosController->show(new Request(['id_real_estate' => $realEstate->id]));
+            $address = $this->addressController->show(new Request(['address_id' =>  $realEstate->address_id]));
+            $photos = $this->photosController->show(new Request(['real_estate_id' => $realEstate->id]));
             $realEstate->address = $address ? $address : null;
             $realEstate->photos = $photos ? $photos : null;
 
@@ -278,7 +278,7 @@ class RealEstateController extends Controller
             ]));
 
 
-            $realEstateData = array_merge($validatedData, ['id_address' => $addressId]);
+            $realEstateData = array_merge($validatedData, ['address_id' => $addressId]);
             unset($realEstateData['address'], $realEstateData['zipcode'], $realEstateData['city'], $realEstateData['state'], $realEstateData['country']);
 
             $realEstate = RealEstate::create($realEstateData);
@@ -287,7 +287,7 @@ class RealEstateController extends Controller
 
             foreach ($validatedData['photo'] as $photo) {
                 $photoRequest = new Request([
-                    'id_real_estate' => $realEstate->id,
+                    'real_estate_id' => $realEstate->id,
                     'photo' => $photo,
                 ]);
                 $this->photosController->newImage($photoRequest);
@@ -341,13 +341,13 @@ class RealEstateController extends Controller
                 'pdf' => 'nullable|string',
             ]);
 
-            $realEstateEdit = $request->input('id_real_estate');
+            $realEstateEdit = $request->input('real_estate_id');
             $realEstate = RealEstate::findOrFail($realEstateEdit);
 
             $addressId = $this->addressController->update(
                 new Request(
                     [
-                        'id_address' => $realEstate->id_address,
+                        'address_id' => $realEstate->address_id,
                         'address' => $validatedData['address'],
                         'zipcode' => $validatedData['zipcode'],
                         'city' => $validatedData['city'],
@@ -360,7 +360,7 @@ class RealEstateController extends Controller
                 )
             );
 
-            $realEstateData = array_merge($validatedData, ['id_address' => $addressId]);
+            $realEstateData = array_merge($validatedData, ['address_id' => $addressId]);
             unset($realEstateData['address'], $realEstateData['zipcode'], $realEstateData['city'], $realEstateData['state'], $realEstateData['country']);
 
             $realEstate->update($realEstateData);
@@ -368,7 +368,7 @@ class RealEstateController extends Controller
             foreach ($validatedData['photo'] as $photo) {
                 $this->photosController->newImage(new Request(
                     [
-                        "id_real_estate" => $realEstate->id,
+                        "real_estate_id" => $realEstate->id,
                         "photo" => $photo
                     ]
                 ));
@@ -390,14 +390,14 @@ class RealEstateController extends Controller
     public function deleteRental(Request $request)
     {
         try {
-            $id_real_estate = $request->input('id_real_estate');
-            $realEstate = RealEstate::find($id_real_estate);
+            $real_estate_id = $request->input('real_estate_id');
+            $realEstate = RealEstate::find($real_estate_id);
             if (!$realEstate) {
                 return ['status' => 'error'];
             }
             $addressResponse = $this->addressController->destroy(new Request(
                 [
-                    "id_address" => $realEstate->id_address
+                    "address_id" => $realEstate->address_id
                 ]
             ));
             if ($addressResponse['status'] === 'error') {
@@ -405,7 +405,7 @@ class RealEstateController extends Controller
             }
             $photosResponse = $this->photosController->deleteAllPhotos(new Request(
                 [
-                    "id_real_estate" => $id_real_estate
+                    "real_estate_id" => $real_estate_id
                 ]
             ));
 
@@ -427,7 +427,7 @@ class RealEstateController extends Controller
             }
 
             $addressResponse = $this->addressController->destroy(new Request([
-                'id_address' => $realEstate->id_address
+                'address_id' => $realEstate->address_id
             ]));
 
             if ($addressResponse['status'] === 'error') {
@@ -435,7 +435,7 @@ class RealEstateController extends Controller
             }
 
             $photosResponse = $this->photosController->deleteAllPhotos(new Request([
-                'id_real_estate' => $id
+                'real_estate_id' => $id
             ]));
 
             if ($photosResponse['status'] === 'error') {
@@ -475,8 +475,8 @@ class RealEstateController extends Controller
                 'is_occupied' => 'nullable|boolean',
             ]);
 
-            $query = DB::table('real_estate')
-                ->join('address', 'real_estate.id_address', '=', 'address.id')
+            $query = DB::table('real_estates')
+                ->join('address', 'real_estate.address_id', '=', 'address.id')
                 ->select('real_estate.*', 'address.zipcode', 'address.city', 'address.state');
 
             foreach ($validatedData as $field => $value) {
@@ -495,8 +495,8 @@ class RealEstateController extends Controller
 
             $realEstatesFilter = $query->get();
             $fullRealEstate = $realEstatesFilter->map(function ($realEstate) {
-                $address = $this->addressController->show(new Request(['id_address' =>  $realEstate->id_address]));
-                $photos = $this->photosController->show(new Request(['id_real_estate' => $realEstate->id]));
+                $address = $this->addressController->show(new Request(['address_id' =>  $realEstate->address_id]));
+                $photos = $this->photosController->show(new Request(['real_estate_id' => $realEstate->id]));
                 $realEstate->address = $address ? $address : null;
                 $realEstate->photos = $photos ? $photos : null;
                 return $realEstate;
@@ -591,8 +591,8 @@ class RealEstateController extends Controller
     //             'price' => 'nullable|numeric',
     //             'is_occupied' => 'nullable|boolean',
     //         ]);
-    //         $query = DB::table('real_estate')
-    //             ->join('address', 'real_estate.id_address', '=', 'address.id')
+    //         $query = DB::table('real_estates')
+    //             ->join('address', 'real_estate.address_id', '=', 'address.id')
     //             ->select('real_estate.*', 'address.zipcode', 'address.city', 'address.state');
 
     //         foreach ($validatedData as $field => $value) {

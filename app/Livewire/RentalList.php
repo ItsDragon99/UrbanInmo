@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use App\Models\RealEstate;
 use Livewire\Attributes\On;
 
-use App\Models\Photos;
+use App\Models\Photo;
 
 
 class RentalList extends Component

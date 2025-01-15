@@ -3,7 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\RealEstate;
-use App\Models\Rentals;
+use App\Models\Rental;
 use App\Models\User;
 use Livewire\Component;
 
@@ -26,7 +26,7 @@ class RentList extends Component
     public function refreshData($realEstateId = null)
     {
         $this->realEstateId = $realEstateId;
-        $this->rentals = Rentals::where('id_real_estate', $realEstateId)->get();
+        $this->rentals = Rental::where('real_estate_id', $realEstateId)->get();
 
         if ($this->rentals->count() > 0) {
            $this->rentalWithUser = $this->rentals->map(function ($rent) {
@@ -34,11 +34,11 @@ class RentList extends Component
                 return [
                     'id' => $rent->id,
                     'id_user' => $rent->id_user,
-                    'id_real_estate' => $rent->id_real_estate,
+                    'real_estate_id' => $rent->real_estate_id,
                     'rent_start' => $rent->rent_start,
                     'rent_end' => $rent->rent_end,
                     'reason_end' => $rent->reason_end,
-                    'name_real_estate' => RealEstate::find($rent->id_real_estate)->title,
+                    'name_real_estate' => RealEstate::find($rent->real_estate_id)->title,
                     'user_name' => User::find($rent->user_id)->name,
                     'user_photo' => User::find($rent->user_id)->photo
                 ];
