@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Message;
+use App\Models\User;
+
+class MessagePolicy
+{
+    public function view(User $user, Message $message): bool
+    {
+        return $user->id === $message->user_id || $user->isAdmin();
+    }
+
+    public function delete(User $user, Message $message): bool
+    {
+        return $this->view($user, $message);
+    }
+}

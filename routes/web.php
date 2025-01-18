@@ -1,74 +1,29 @@
 <?php
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\Auth\LoginController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PdfController;
-use Illuminate\Support\Facades\Auth;
+use App\Models\RealEstate;
+use Illuminate\Support\Facades\Route;
 
-// Route::get('/', function () {
-//     return view('welcome');
-// });
-// Route::get('/profile', function () {
-//     return view('profile');
-// });
+/*
+| Login, registro, recuperación de contraseña y logout los registra Fortify
+| (Jetstream). Aquí solo viven las páginas propias de la aplicación.
+*/
 
-Route::post('/login', [LoginController::class, 'login'])->name('login');
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::view('/', 'home')->name('home');
 
-Route::middleware('guest')->group(function () {
-    Route::view('/login', 'auth.login')->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login');
-});
+Route::get('/rental/{realEstate}', fn (RealEstate $realEstate) => view('rental', ['rentalId' => $realEstate->id]))
+    ->name('rental.show');
 
-Route::middleware('auth')->group(function () {
-    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-    Route::get('/profile', function () {
-        return view('profile');
-    })->name('profile');
-});
+Route::get('/rental/{realEstate}/statistics', fn (RealEstate $realEstate) => view('statistics', ['rentalID' => $realEstate->id]))
+    ->name('statistics');
 
+Route::get('/rental/{realEstate}/pdf', PdfController::class)->name('rental.pdf');
 
-Route::get('/', function () {
-    return view('home');
-})->name('Home');
+Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
+    Route::view('/dashboard', 'profile')->name('dashboard');
+    Route::redirect('/profile', '/dashboard')->name('profile');
 
-
-Route::middleware([
-    'auth:sanctum',
-    config('jetstream.auth_session'),
-    'verified',
-])->group(function () {
-
-    Route::get('/dashboard', function () {
-        return view('profile');
-    })->name('profile');
-
-
-    Route::get('/admin-dashboard', function () {
-        if (Auth::user()->isStaff()) {
-            return view('admin-dash');
-        }
-        return view('errors.404');
-    })->name('admin-dashboard');
-});
-
-
-
-Route::get('/rental/{id}', function ($id) {
-    return view('rental', ['rentalId' => $id]);
-})->name('rental.show');
-
-
-Route::get('/rental/statistics/{id}', function ($rentalId) {
-    return view('statistics', ['rentalID' => $rentalId]);
-})->name('statistics');
-
-
-Route::get('/rental/{id}/pdf', [PdfController::class, 'generatePdf']);
-
-
-
-Route::fallback(function () {
-    return view('errors.404');
+    Route::view('/admin', 'admin-dash')
+        ->middleware('can:access-admin')
+        ->name('admin-dashboard');
 });

@@ -136,9 +136,11 @@
     </div>
 
     
-    <div class="qr-container">
-        <img class="qr-image" src="{{ $base64Image }}" alt="qr {{ $rental->title }}">
-    </div>
+    @if ($base64Image)
+        <div class="qr-container">
+            <img class="qr-image" src="{{ $base64Image }}" alt="qr {{ $rental->title }}">
+        </div>
+    @endif
     <p class="description">{{ $rental->description }}</p>
 
     <div class="section-title">Detalles del inmueble</div>

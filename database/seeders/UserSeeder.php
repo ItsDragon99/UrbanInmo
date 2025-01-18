@@ -17,7 +17,7 @@ class UserSeeder extends Seeder
         //6 usuarios
         User::forceCreate([
             'name' => 'José Alvarado',
-            'email' => 'AlvaradoJose@example.com',
+            'email' => 'alvaradojose@example.com',
             'password' => Hash::make('password123'), 
             'phone' => '1234567890',
             'role' => 'admin',
@@ -25,7 +25,7 @@ class UserSeeder extends Seeder
         ]);
         User::forceCreate([
             'name' => 'Evelio Alvarez',
-            'email' => 'Evelio@example.com',
+            'email' => 'evelio@example.com',
             'password' => Hash::make('password123'), 
             'phone' => '1234567890',
             'role' => 'user',
@@ -33,7 +33,7 @@ class UserSeeder extends Seeder
         ]);
         User::forceCreate([
             'name' => 'Oliver Mondragon',
-            'email' => 'Oliver@example.com',
+            'email' => 'oliver@example.com',
             'password' => Hash::make('password123'), 
             'phone' => '1234567890',
             'role' => 'admin',
@@ -41,7 +41,7 @@ class UserSeeder extends Seeder
         ]);
         User::forceCreate([
             'name' => 'Emiliano Flores',
-            'email' => 'Emiliano@example.com',
+            'email' => 'emiliano@example.com',
             'password' => Hash::make('password123'), 
             'phone' => '1234567890',
             'role' => 'user',
@@ -49,7 +49,7 @@ class UserSeeder extends Seeder
         ]);
         User::forceCreate([
             'name' => 'Carlos Cardona',
-            'email' => 'Jorge@example.com',
+            'email' => 'jorge@example.com',
             'password' => Hash::make('password123'), 
             'phone' => '1234567890',
             'role' => 'user',
@@ -57,7 +57,7 @@ class UserSeeder extends Seeder
         ]);
         User::forceCreate([
             'name' => 'Rodrigo Salgado',
-            'email' => 'Rodrigo@example.com',
+            'email' => 'rodrigo@example.com',
             'password' => Hash::make('password123'), 
             'phone' => '1234567890',
             'role' => 'user',

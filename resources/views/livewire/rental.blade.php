@@ -36,7 +36,7 @@
                 @endif
             </div>
             <div class="h-1/6">
-                <a href="{{ route('statistics', ['id'=>$rentalId]) }}">
+                <a href="{{ route('statistics', $rentalId) }}">
                     <button
                         class="w-full relative group inline-flex items-center px-8 py-2.5 overflow-hidden text-lg font-medium text-blue-600 border-2 border-blue-600 rounded-lg hover:text-white group ">
 

@@ -35,7 +35,7 @@ class SearchBar extends Component
     // Redirect
     public function redirectToRental($id)
 {
-    return redirect()->route('rental.show', ['id' => $id]);
+    return redirect()->route('rental.show', $id);
 }
 
     public function render()
