@@ -15,6 +15,13 @@ class RealEstate extends Model
 
     public const TYPES = ['Casa', 'Departamento', 'Oficina'];
 
+    protected $attributes = [
+        'has_garage' => false,
+        'has_garden' => false,
+        'has_patio' => false,
+        'is_occupied' => false,
+    ];
+
     protected $fillable = [
         'user_id',
         'title',
