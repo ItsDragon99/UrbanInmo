@@ -3,7 +3,6 @@
 namespace App\Livewire;
 
 use Livewire\Component;
-use App\Http\Controllers\MessagesController;
 use App\Models\Message;
 use App\Models\User;
 
@@ -43,7 +42,8 @@ class MessageForm extends Component
             'email' => $this->email,
             'phone' => $this->phone,
             'message' => $this->message,
-            'user_id' => $this->user_id
+            'user_id' => $this->user_id,
+            'real_estate_id' => $this->rental_id,
         ]);
         $this->reset(['name', 'email', 'phone', 'message']);
     }

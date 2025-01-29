@@ -5,7 +5,6 @@ namespace App\Livewire;
 use Livewire\Component;
 use Livewire\Attributes\On;
 use App\Models\User; 
-use App\Http\Controllers\UserController;
 
 class UserList extends Component
 {

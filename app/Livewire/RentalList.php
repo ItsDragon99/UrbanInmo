@@ -3,7 +3,6 @@
 namespace App\Livewire;
 
 use Livewire\Component;
-use App\Http\Controllers\RealEstateController;
 use App\Models\Address;
 use Illuminate\Http\Request;
 use App\Models\RealEstate;

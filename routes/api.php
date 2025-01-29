@@ -1,141 +1,58 @@
 <?php
 
-use App\Http\Controllers\AddressController;
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\CommentsController;
-use App\Http\Controllers\MessagesController;
-use App\Http\Controllers\PhotosController;
-use App\Http\Controllers\RealEstateController;
-use App\Http\Controllers\RentalsController;
-use App\Http\Controllers\UserController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CommentController;
+use App\Http\Controllers\Api\V1\MessageController;
+use App\Http\Controllers\Api\V1\RealEstateController;
+use App\Http\Controllers\Api\V1\RealEstatePhotoController;
+use App\Http\Controllers\Api\V1\RentalController;
+use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+/*
+|--------------------------------------------------------------------------
+| API REST v1
+|--------------------------------------------------------------------------
+| Autenticación con tokens de Sanctum: `Authorization: Bearer {token}`.
+| Documentación completa en docs/API.md y ejemplos en requests/.
+*/
 
-Route::post('/login', [LoginController::class, 'login']);
-Route::get('/users', [UserController::class, 'index']);
+Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function () {
+    Route::prefix('auth')->name('auth.')->group(function () {
+        Route::post('register', [AuthController::class, 'register'])->middleware('throttle:auth')->name('register');
+        Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth')->name('login');
 
-Route::get('/seachEmail', [UserController::class, 'searchEmail']);
+        Route::middleware('auth:sanctum')->group(function () {
+            Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+            Route::get('me', [AuthController::class, 'me'])->name('me');
+        });
+    });
 
-Route::get('/real-estates', [RealEstateController::class, 'index']);
-Route::post('/real-estates', [RealEstateController::class, 'store']);
-Route::put('real-estates/{id}', [RealEstateController::class, 'update']);
-Route::delete('/real-estates/{id}', [RealEstateController::class, 'destroy']);
+    Route::apiResource('real-estates', RealEstateController::class)->only(['index', 'show'])
+        ->parameters(['real-estates' => 'realEstate']);
+    Route::get('real-estates/{realEstate}/reviews', [CommentController::class, 'index'])->name('real-estates.reviews.index');
+    Route::post('real-estates/{realEstate}/messages', [MessageController::class, 'store'])
+        ->middleware('throttle:contact')
+        ->name('real-estates.messages.store');
 
-Route::get('addresses', [AddressController::class, 'index']);
-Route::post('addresses', [AddressController::class, 'store']);
-Route::get('addresses/{id}', [AddressController::class, 'show']);
-Route::put('addresses/{id}', [AddressController::class, 'update']);
-Route::delete('addresses/{id}', [AddressController::class, 'destroy']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::apiResource('real-estates', RealEstateController::class)->except(['index', 'show'])
+            ->parameters(['real-estates' => 'realEstate']);
 
+        Route::post('real-estates/{realEstate}/photos', [RealEstatePhotoController::class, 'store'])->name('real-estates.photos.store');
+        Route::delete('photos/{photo}', [RealEstatePhotoController::class, 'destroy'])->name('photos.destroy');
 
+        Route::get('real-estates/{realEstate}/rentals', [RentalController::class, 'index'])->name('real-estates.rentals.index');
+        Route::post('real-estates/{realEstate}/rentals', [RentalController::class, 'store'])->name('real-estates.rentals.store');
+        Route::apiResource('rentals', RentalController::class)->only(['show', 'update', 'destroy']);
 
-// ! ENDPOINTS QUE OCUPA NEXT   
-// ! - Oliver
+        Route::post('rentals/{rental}/review', [CommentController::class, 'store'])->name('rentals.review.store');
+        Route::apiResource('comments', CommentController::class)->only(['update', 'destroy']);
 
-/// Añadir logica para update de usuario (para utilizarlos en Next)
-//* Para Usuarios
+        Route::get('me/rentals', [RentalController::class, 'mine'])->name('me.rentals');
+        Route::get('me/messages', [MessageController::class, 'index'])->name('me.messages');
+        Route::delete('messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
 
-Route::
-// middleware(['auth:sanctum'])->
-post('/getAllUsers', [UserController::class, 'getAllUsers']);
-
-Route::
-// middleware(['auth:sanctum'])->
-post('/getUserById', [UserController::class, 'getUserById']);
-
-
-Route::middleware(['auth:sanctum'])
-->post('/updateUser', [UserController::class, 'updateUser']);
-
-Route::middleware(['auth:sanctum'])
-->post('/deleteUser', [UserController::class, 'deleteUser']);
-
-Route::
-// middleware(['auth:sanctum'])->
-post('/filterUser', [UserController::class, 'filterUser']);
-
-
-
-//* Para AUTH
-Route::post('/loginAuthApi', [LoginController::class, 'loginAuthApi']);
-Route::post('/register', [UserController::class, 'store']);
-
-
-// * Para RealEstates
-Route::post("/listAllRealEstates", [RealEstateController::class, 'listAllRentals']);
-Route::post("/RentalsPaginate", [RealEstateController::class, 'RentalsPaginate']);
-Route::post("/searchRealEstate", [RealEstateController::class, 'searchRealEstate']);
-Route::post("/filterRentals", [RealEstateController::class, 'filterRentals']);
-Route::post("/filterPaginate", [RealEstateController::class, 'filterPaginate']);
-
-
-//  Solo usuario autenticado puede crear, editar y eliminar
-Route::middleware(['auth:sanctum'])->post("/newRental", [RealEstateController::class, 'newRental']);
-
-Route::
-middleware(['auth:sanctum'])->
-post("/editRental", [RealEstateController::class, 'editRental']);
-
-Route::middleware(['auth:sanctum'])->post("/deleteRental", [RealEstateController::class, 'deleteRental']);
-
-
-// * Para fotos 
-Route::get('/listAllPhotos', [PhotosController::class, 'index']);
-Route::post('/deleteAllPhotos', [PhotosController::class, 'deleteAllPhotos']);
-Route::post('/editPhoto', [PhotosController::class, 'updatePhoto']);
-Route::post('/createPhoto', [PhotosController::class, 'newImage']);
-Route::middleware(['auth:sanctum'])->post('/deleteSpecificPhoto', [PhotosController::class, 'deleteSpecificPhoto']);
-
-//* Para address
-Route::post('/listAllAddress', [AddressController::class, "index"]);
-Route::post('/deleteAddress', [AddressController::class, "destroy"]);
-Route::post('/editAddress', [AddressController::class, "update"]);
-
-
-
-// * Para messages
-
-Route::post('/showMessagesByUser', [MessagesController::class, "showMessagesByUser"]);
-Route::get('/showAllMessages', [MessagesController::class, "showAllMessages"]);
-Route::post('/newMessage', [MessagesController::class, "newMessage"]);
-Route::post('/deleteMessage', [MessagesController::class, "deleteMessage"]);
-
-
-// * Para rents
-Route::
-post('/listAllRentals', [RentalsController::class, 'listAllRentals']);
-Route::
-middleware(['auth:sanctum'])->
-post('getRentalsByRealEstateId', [RentalsController::class, 'getRentalsByRealEstateId']);
-
-Route::
-middleware(['auth:sanctum'])->
-post('/getRentalsWithCommentsByUserId', [RentalsController::class, 'getRentalsWithCommentsByUserId']);
-
-
-Route::
-middleware(['auth:sanctum'])->
-post('/createRental', [RentalsController::class, 'createRental']);
-
-Route::
-middleware(['auth:sanctum'])->
-post('/editRents', [RentalsController::class, 'editRental']);
-
-
-Route::post('getRentalsWithCommentsAndUserByRealEstateId', [RentalsController::class, 'getRentalsWithCommentsAndUserByRealEstateId']);
-
-
-Route::
-middleware(['auth:sanctum'])->
-post('/getOnlyRentById', [RentalsController::class, 'getOnlyRentById']);
-
-
-// * Para comentarios
-Route::post('/listAllComments', [CommentsController::class, "listAllComments"]);
-Route::
-middleware(['auth:sanctum'])->
-post('/createComment', [CommentsController::class, "createComment"]);
+        Route::apiResource('users', UserController::class)->except(['store']);
+    });
+});
