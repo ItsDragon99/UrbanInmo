@@ -12,6 +12,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Vista y función usan ARRAY_AGG y PL/pgSQL: solo existen en PostgreSQL.
+        if (DB::getDriverName() !== 'pgsql') {
+            return;
+        }
+
         DB::unprepared('
             CREATE OR REPLACE VIEW realestate_view AS
             SELECT 
@@ -80,6 +85,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::getDriverName() !== 'pgsql') {
+            return;
+        }
+
         DB::unprepared('DROP FUNCTION IF EXISTS get_all_realestate_details');
         DB::unprepared('DROP VIEW IF EXISTS realestate_view');
     }

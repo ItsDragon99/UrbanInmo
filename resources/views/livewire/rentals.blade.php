@@ -8,7 +8,7 @@
                 class="flex flex-col md:flex-row bg-white dark:bg-gray-600 shadow-md rounded-lg overflow-hidden max-w-5xl mx-auto">
                 <!-- Imagen -->
                 <div class="relative h-48 w-full">
-                    <img src="{{ asset('storage/photos/' . $rental['photos'][0]['photo']) }}"
+                    <img src="{{ isset($rental['photos'][0]) ? asset('storage/photos/' . $rental['photos'][0]['photo']) : asset('img/defaultRental.jpg') }}"
                         alt="Foto de la propiedad" class="object-cover h-full w-full" />
                 </div>
 

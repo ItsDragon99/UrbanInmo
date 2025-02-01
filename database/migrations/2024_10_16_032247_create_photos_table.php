@@ -26,7 +26,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement('DROP VIEW IF EXISTS realestate_view;');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('DROP VIEW IF EXISTS realestate_view;');
+        }
 
         Schema::dropIfExists('photos');
     }
