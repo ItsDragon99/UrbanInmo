@@ -2,67 +2,34 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    public const PASSWORD = 'password123';
+
     public function run(): void
     {
-        //6 usuarios
-        User::forceCreate([
-            'name' => 'José Alvarado',
-            'email' => 'alvaradojose@example.com',
-            'password' => Hash::make('password123'), 
-            'phone' => '1234567890',
-            'role' => 'admin',
-            'photo' => 'ratero.png', 
-        ]);
-        User::forceCreate([
-            'name' => 'Evelio Alvarez',
-            'email' => 'evelio@example.com',
-            'password' => Hash::make('password123'), 
-            'phone' => '1234567890',
-            'role' => 'user',
-            'photo' => 'Evelio.jpg', 
-        ]);
-        User::forceCreate([
-            'name' => 'Oliver Mondragon',
-            'email' => 'oliver@example.com',
-            'password' => Hash::make('password123'), 
-            'phone' => '1234567890',
-            'role' => 'admin',
-            'photo' => 'yo.jpg', 
-        ]);
-        User::forceCreate([
-            'name' => 'Emiliano Flores',
-            'email' => 'emiliano@example.com',
-            'password' => Hash::make('password123'), 
-            'phone' => '1234567890',
-            'role' => 'user',
-            'photo' => 'Emi.jpg', 
-        ]);
-        User::forceCreate([
-            'name' => 'Carlos Cardona',
-            'email' => 'jorge@example.com',
-            'password' => Hash::make('password123'), 
-            'phone' => '1234567890',
-            'role' => 'user',
-            'photo' => 'Cardona.jpg', 
-        ]);
-        User::forceCreate([
-            'name' => 'Rodrigo Salgado',
-            'email' => 'rodrigo@example.com',
-            'password' => Hash::make('password123'), 
-            'phone' => '1234567890',
-            'role' => 'user',
-            'photo' => 'ratero.png', 
-        ]);
-        
+        $users = [
+            ['José Alvarado', 'alvaradojose@example.com', Role::Admin],
+            ['Oliver Mondragon', 'oliver@example.com', Role::Admin],
+            ['Emiliano Flores', 'emiliano@example.com', Role::Mod],
+            ['Evelio Alvarez', 'evelio@example.com', Role::User],
+            ['Carlos Cardona', 'jorge@example.com', Role::User],
+            ['Rodrigo Salgado', 'rodrigo@example.com', Role::User],
+        ];
+
+        foreach ($users as [$name, $email, $role]) {
+            User::factory()->create([
+                'name' => $name,
+                'email' => $email,
+                'password' => self::PASSWORD,
+                'role' => $role,
+            ]);
+        }
+
+        User::factory()->count(6)->create(['password' => self::PASSWORD]);
     }
 }
