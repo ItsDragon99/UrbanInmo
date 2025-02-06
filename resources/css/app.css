@@ -1,37 +1,41 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-/* @import 'flowbite'; */
 
+@layer base {
+    body {
+        @apply bg-sand-100 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100;
+    }
 
-
-[x-cloak] {
-    display: none;
+    h1, h2, h3 {
+        @apply text-balance;
+    }
 }
 
-::-webkit-scrollbar {
-    display: none; 
-  }
-  
-  .scrollable-element {
-    scrollbar-width: none; 
-  }
-  
-  .scrollable-container {
-    overflow-y: auto;
+@layer components {
+    .form-input {
+        @apply block w-full rounded-md border-stone-300 bg-white text-sm
+            focus:border-brand-600 focus:ring-1 focus:ring-brand-600
+            dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100;
+    }
+
+    .form-label {
+        @apply mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300;
+    }
+
+    .form-error {
+        @apply mt-1 text-xs text-clay-700 dark:text-clay-400;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+.no-scrollbar {
     scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  
-  .scrollable-container::-webkit-scrollbar {
+}
+
+.no-scrollbar::-webkit-scrollbar {
     display: none;
-  }
-
-
-  .scroller {
-    scroll-snap-type: x mandatory;
-  }
-  
-  .child  {
-      scroll-snap-align: start;
-  }
+}

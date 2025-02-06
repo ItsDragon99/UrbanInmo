@@ -1,53 +1,31 @@
+{{-- Layout de las pantallas de cuenta de Jetstream (perfil, contraseña, 2FA, sesiones). --}}
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" x-cloak x-data="{ darkMode: localStorage.getItem('dark') === 'true' }" x-init="$watch('darkMode', val => localStorage.setItem('dark', val))"
-    x-bind:class="{ 'dark': darkMode }">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <title>{{ config('app.name', 'Laravel') }}</title>
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-    <!-- Scripts -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <!-- Styles -->
-    {{-- @livewireStyles --}}
-
-    @livewireStyles(['https://84a4-2806-266-481-98c7-5f9-aa93-a207-f75f.ngrok-free.app//css/app.css'])
-    {{-- @livewireScripts(['https://84a4-2806-266-481-98c7-5f9-aa93-a207-f75f.ngrok-free.app//js/app.js']) --}}
-
+    <x-layouts.head title="Cuenta y seguridad" />
 </head>
 
-<body class="font-sans antialiased">
+<body class="flex min-h-screen flex-col">
     <x-banner />
+    <x-header />
 
-    <div class="min-h-screen bg-gray-100">
-        @livewire('navigation-menu')
+    @if (isset($header))
+        <div class="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+            <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-6 sm:px-6 lg:px-8">
+                <x-ui.button :href="route('dashboard')" variant="ghost" size="sm" icon="arrow-left">Mi perfil</x-ui.button>
+                {{ $header }}
+            </div>
+        </div>
+    @endif
 
-        <!-- Page Heading -->
-        @if (isset($header))
-            <header class="bg-white shadow">
-                <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                    {{ $header }}
-                </div>
-            </header>
-        @endif
+    <main class="flex-1">
+        {{ $slot }}
+    </main>
 
-        <!-- Page Content -->
-        <main>
-            {{ $slot }}
-        </main>
-    </div>
+    <x-footer />
 
     @stack('modals')
-
-    @livewireScripts
 </body>
 
 </html>

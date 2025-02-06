@@ -1,4 +1,3 @@
-@extends('layouts.RentalsLayout')
-@section('content')
+<x-layouts.site title="Inmuebles en renta">
     @livewire('rentals')
-@endsection
+</x-layouts.site>

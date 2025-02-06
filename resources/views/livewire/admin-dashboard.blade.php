@@ -16,7 +16,7 @@
                     </button>
                     <a href="{{ url('/') }}" class="flex ms-2 md:me-24 space-x-2">
                         <div class="text-center justify-center">
-                            <logo-component></logo-component>
+                            <x-ui.logo class="text-2xl" />
                         </div>
                         <span class="self-center text-xl font-semibold sm:text-2xl whitespace-nowrap dark:text-white">
                             Dashboard
@@ -24,7 +24,7 @@
 
                     </a>
                 </div>
-                <livewire:button-dark-mode />
+                <x-ui.theme-toggle />
             </div>
 
         </div>

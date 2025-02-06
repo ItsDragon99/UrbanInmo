@@ -1,7 +1,7 @@
 <x-guest-layout>
     <x-authentication-card>
         <div class="flex items-center justify-center ">
-            <logo-component></logo-component>
+            <x-ui.logo class="text-2xl" />
 
         </div>
         <x-label class="flex flex-col space-y-1.5 p-6">

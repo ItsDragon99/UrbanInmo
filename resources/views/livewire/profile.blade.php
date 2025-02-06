@@ -42,7 +42,7 @@
                     Editar Perfil
                 </button> --}}
                 @livewire('new-rentals-form', ['user_id' => Auth::user()->id])
-                <livewire:button-dark-mode />
+                <x-ui.theme-toggle />
             </div>
         </div>
 

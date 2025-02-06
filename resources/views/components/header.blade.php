@@ -1,82 +1,53 @@
-<header
-    class="flex flex-col w-full md:flex-row items-center justify-between 
-         shadow-md p-4 bg-white dark:bg-gray-900 dark:shadow-gray-800 dark:shadow-xl transition-all">
+<header x-data="{ open: false }" class="sticky top-0 z-30 border-b border-stone-200 bg-sand-100/95 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95">
+    <div class="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+        <x-ui.logo />
 
-    <div class="flex items-center justify-between 
-         w-full md:w-auto md:hidden">
-
-        <button onclick="toggleNav()"
-            class="w-5 h-5 text-black dark:text-gray-300
-           hover:text-gray-400 dark:hover:text-gray-400 rounded-xl
-            md:rounded-none">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                stroke="currentColor" class="size-6">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
-            </svg>
-        </button>
-
-        <logo-component></logo-component>
-        <livewire:button-dark-mode />
-    </div>
-
-    <div class="hidden md:block">
-        <logo-component></logo-component>
-    </div>
-
-    <div id="nav"
-        class="hidden 
-        md:flex md:w-full md:items-center
-          md:justify-end space-y-2 md:space-y-0">
-
-        <div class="relative flex md:w-8/12 w-full ">
-                @livewire('search-bar')
+        <div class="hidden flex-1 md:block md:max-w-xl md:px-6">
+            @livewire('search-bar')
         </div>
 
-        <div class="w-full  md:w-1/4 space-y-1 md:space-x-5 flex flex-col md:flex-row items-center justify-center">
+        <div class="ml-auto hidden items-center gap-2 md:flex">
+            <x-ui.theme-toggle />
             @auth
-                @livewire('new-rentals-form', ['user_id' => Auth::user()->id, 'token' => Auth::user()->token])
-                @livewire('dropdown-menu', ['user_id' => Auth::user()->id, 'token' => Auth::user()->token])
+                <x-ui.button :href="route('dashboard', ['tab' => 'properties', 'new' => 1])" icon="plus" size="sm">Publicar</x-ui.button>
+                <x-user-menu />
             @else
-                <a class="w-full md:w-1/3 " href="{{ route('login') }}">
-                    <button type="button"
-                        class="p-2 w-full  hover:text-gray-900 hover:bg-white text-white border
-                border-gray-800 bg-gray-900 focus:ring-4 focus:outline-none
-                focus:ring-gray-300 font-medium rounded-lg text-sm text-center 
-                transition duration-300 ease-in-out transform hover:scale-105">
-                        Login
-                    </button>
-                </a>
-                <a class="w-full md:w-1/3" href="{{ route('register') }}">
-                    <button type="button"
-                        class="p-2 w-full text-white bg-blue-700 hover:bg-white hover:text-blue-700 border hover:border-blue-700
-                 focus:ring-4 focus:outline-none
-                focus:ring-gray-300 font-medium rounded-lg text-sm  text-center 
-                transition duration-300 ease-in-out transform hover:scale-105">
-                        Registrarse
-                    </button>
-                </a>
+                <x-ui.button :href="route('login')" variant="ghost" size="sm">Iniciar sesión</x-ui.button>
+                <x-ui.button :href="route('register')" size="sm">Crear cuenta</x-ui.button>
             @endauth
         </div>
+
+        <div class="ml-auto flex items-center gap-1 md:hidden">
+            <x-ui.theme-toggle />
+            <button type="button" x-on:click="open = !open" class="rounded-lg p-2 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800" aria-label="Menú">
+                <x-ui.icon name="menu" class="size-6" />
+            </button>
+        </div>
     </div>
 
-    <div class="hidden md:block">
-        <livewire:button-dark-mode />
+    <div x-cloak x-show="open" x-transition class="space-y-3 border-t border-stone-200 px-4 py-4 md:hidden dark:border-stone-800">
+        @livewire('search-bar', key('search-mobile'))
+        @auth
+            <div class="flex items-center gap-3 py-2">
+                <x-ui.avatar :user="auth()->user()" />
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold">{{ auth()->user()->name }}</p>
+                    <p class="truncate text-xs text-stone-500">{{ auth()->user()->email }}</p>
+                </div>
+            </div>
+            <x-layouts.nav-link :href="route('dashboard')" icon="home">Mi perfil</x-layouts.nav-link>
+            @can('access-admin')
+                <x-layouts.nav-link :href="route('admin-dashboard')" icon="shield">Panel de administración</x-layouts.nav-link>
+            @endcan
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <x-layouts.nav-link icon="logout" type="submit">Cerrar sesión</x-layouts.nav-link>
+            </form>
+        @else
+            <div class="grid grid-cols-2 gap-2">
+                <x-ui.button :href="route('login')" variant="secondary">Iniciar sesión</x-ui.button>
+                <x-ui.button :href="route('register')">Crear cuenta</x-ui.button>
+            </div>
+        @endauth
     </div>
 </header>
-
-<script>
-    function toggleNav() {
-        const nav = document.getElementById('nav');
-        nav.classList.toggle('hidden');
-    }
-
-    function toggleProfileMenu() {
-        const subMenuWrap = document.getElementById('sub-menu-wrap');
-        if (subMenuWrap.style.maxHeight) {
-            subMenuWrap.style.maxHeight = null;
-        } else {
-            subMenuWrap.style.maxHeight = subMenuWrap.scrollHeight + "px";
-        }
-    }
-</script>

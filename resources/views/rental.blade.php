@@ -1,7 +1,3 @@
-@extends('layouts.RentalsLayout')
-@section('content')
-
-        <livewire:rental :rentalId="$rentalId" />
-
-    {{-- @livewire('rental', ['rentalId' => $rentalId]) --}}
-@endsection
+<x-layouts.site>
+    <livewire:rental :rentalId="$rentalId" />
+</x-layouts.site>

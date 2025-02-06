@@ -1,22 +1,14 @@
-<footer class="text-gray-600  shadow-2xl  dark:bg-gray-900 ">
-    <div class="container px-5 py-8 mx-auto flex items-center sm:flex-row flex-col">
-        <logo-component></logo-component>
-        <p class="text-sm text-gray-500 sm:ml-4 sm:pl-4 sm:border-l-2 sm:border-gray-200 sm:py-2 sm:mt-0 mt-4">
-            © Copyright 2022, All Rights Reserved by UrbanInmo
-        </p>
-        <span class="inline-flex sm:ml-auto sm:mt-0 mt-4 justify-center sm:justify-start">
-            <a class="text-gray-500">
-                <svg fill="currentColor" class="w-5 h-5" viewBox="0 0 24 24">
-                    <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"></path>
-                </svg>
-            </a>
-            <a class="ml-3 text-gray-500">
-                <svg fill="currentColor" class="w-5 h-5" viewBox="0 0 24 24">
-                    <path
-                        d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z">
-                    </path>
-                </svg>
-            </a>
-        </span>
+<footer class="border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-gray-500 sm:flex-row sm:px-6 lg:px-8 dark:text-gray-400">
+        <div class="flex items-center gap-4">
+            <x-ui.logo class="text-base text-gray-900 dark:text-white" />
+            <span class="hidden h-5 border-l border-gray-300 sm:block dark:border-gray-700"></span>
+            <p>Proyecto académico · 2024</p>
+        </div>
+        <div class="flex items-center gap-5">
+            <a href="{{ route('home') }}" class="hover:text-gray-900 dark:hover:text-white">Inmuebles</a>
+            <a href="{{ url('/api/v1/real-estates') }}" class="hover:text-gray-900 dark:hover:text-white">API</a>
+            <a href="https://github.com/ItsDragon99/urbaninmo" class="hover:text-gray-900 dark:hover:text-white" target="_blank" rel="noopener">GitHub</a>
+        </div>
     </div>
 </footer>
