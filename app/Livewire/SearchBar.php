@@ -7,39 +7,18 @@ use Livewire\Component;
 
 class SearchBar extends Component
 {
-    public $search = '';
-    public $realEstates = [];
-
-    public function updatedSearch()
-    {
-        // Llamamos a 'applySearch' solo si 'search' tiene texto
-        if (!empty($this->search)) {
-            $this->applySearch(); 
-        } else {
-            $this->realEstates = []; 
-        }
-    }
-
-    // Método que realiza la búsqueda en la base de datos
-    public function applySearch()
-    {
-        $query = RealEstate::with(['address', 'photos']);
-        if (!empty($this->search)) {
-            $query->where(function($query) {
-                $query->whereRaw('LOWER(title) LIKE ?', ['%' . strtolower($this->search) . '%'])
-                      ->orWhereRaw('LOWER(description) LIKE ?', ['%' . strtolower($this->search) . '%']);
-            });
-        }
-        $this->realEstates = $query->get();
-    }
-    // Redirect
-    public function redirectToRental($id)
-{
-    return redirect()->route('rental.show', $id);
-}
+    public string $search = '';
 
     public function render()
     {
-        return view('livewire.search-bar');
+        $term = trim($this->search);
+
+        return view('livewire.search-bar', [
+            'results' => mb_strlen($term) < 2 ? collect() : RealEstate::query()
+                ->with(['address', 'photos'])
+                ->filter(['search' => $term])
+                ->take(6)
+                ->get(),
+        ]);
     }
 }

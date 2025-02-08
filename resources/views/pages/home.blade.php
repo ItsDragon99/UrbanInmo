@@ -1,3 +1,3 @@
 <x-layouts.site title="Inmuebles en renta">
-    @livewire('rentals')
+    <livewire:catalog />
 </x-layouts.site>

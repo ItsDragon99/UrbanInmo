@@ -40,11 +40,14 @@ class RentalSeeder extends Seeder
                     'reason_end' => self::REASONS[array_rand(self::REASONS)],
                 ]);
 
-                $rating = [5, 5, 4, 4, 4, 3, 2][mt_rand(0, 6)];
-                $rental->comment()->create([
+                $rating = [5, 5, 5, 4, 4, 4, 4, 3, 2][mt_rand(0, 8)];
+                $reviewedAt = $end->copy()->addDays(mt_rand(1, 20));
+                $rental->comment()->forceCreate([
                     'user_id' => $tenant->id,
                     'comment' => self::REVIEWS[$rating][array_rand(self::REVIEWS[$rating])],
                     'rating' => $rating,
+                    'created_at' => $reviewedAt,
+                    'updated_at' => $reviewedAt,
                 ]);
 
                 $start = $end->copy()->addDays(mt_rand(10, 60));

@@ -1,34 +1,25 @@
-<div class="relative flex  w-full">
-    <input type="text" 
-           wire:model.throttle.125ms="search" 
-           wire:keydown="applySearch" 
-           placeholder="Buscar..." 
-           class="text-lg w-full bg-white dark:bg-gray-900 dark:border-gray-700 text-black dark:text-gray-300 rounded-lg">
+<div x-data="{ open: false }" x-on:click.outside="open = false" class="relative w-full">
+    <x-ui.icon name="search" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
+    <input type="search" wire:model.live.debounce.300ms="search" x-on:focus="open = true" x-on:input="open = true"
+        x-on:keydown.escape="open = false" placeholder="Buscar por título o descripción…" aria-label="Buscar inmuebles"
+        class="form-input rounded-full pl-9">
 
-    <!-- Icono de búsqueda -->
-    <span class="absolute inset-y-0 right-0 flex items-center pr-2 text-black hover:text-gray-400">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-            stroke="currentColor" class="size-6">
-            <path stroke-linecap="round" stroke-linejoin="round"
-                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-        </svg>
-    </span>
-
-    <!-- Dropdown-->
-    @if($search && $realEstates->isNotEmpty())
-    <div class="absolute w-full mt-12 z-40 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg shadow-lg max-h-60 overflow-y-auto ">
-        @foreach($realEstates as $realEstate)
-        <div wire:click="redirectToRental({{ $realEstate->id }})" 
-            class="px-4 py-2 flex gap-2 text-black dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer">
-           <div>{{ $realEstate->title }}</div>
-           <div class="text-gray-500">{{ $realEstate->address->city }}</div>
-       </div>
-        @endforeach
-    </div>
-    @elseif($search)
-    <!-- Si no hay resultados-->
-    <div class="absolute w-full mt-12 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg shadow-lg max-h-60 overflow-y-auto z-10">
-        <div class="px-4 py-2 text-gray-700 dark:text-gray-300">No se encontraron resultados.</div>
-    </div>
+    @if (mb_strlen(trim($search)) >= 2)
+        <div x-cloak x-show="open" x-transition
+            class="absolute z-40 mt-2 w-full overflow-hidden rounded-md border border-stone-200 bg-white shadow-xl dark:border-stone-800 dark:bg-stone-900">
+            @forelse ($results as $result)
+                <a href="{{ route('rental.show', $result) }}" wire:navigate wire:key="sr-{{ $result->id }}"
+                    class="flex items-center gap-3 px-3 py-2.5 hover:bg-stone-50 dark:hover:bg-stone-800">
+                    <img src="{{ $result->coverUrl() }}" alt="" class="size-11 shrink-0 rounded-lg object-cover">
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-medium">{{ $result->title }}</p>
+                        <p class="truncate text-xs text-stone-500">{{ $result->address->city }}, {{ $result->address->state }}</p>
+                    </div>
+                    <span class="shrink-0 text-sm font-semibold">${{ number_format($result->price) }}</span>
+                </a>
+            @empty
+                <p class="px-4 py-3 text-sm text-stone-500">Sin resultados para «{{ $search }}».</p>
+            @endforelse
+        </div>
     @endif
 </div>

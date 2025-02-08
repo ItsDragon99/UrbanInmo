@@ -9,12 +9,12 @@ use Illuminate\Support\Facades\Route;
 | (Jetstream). Aquí solo viven las páginas propias de la aplicación.
 */
 
-Route::view('/', 'home')->name('home');
+Route::view('/', 'pages.home')->name('home');
 
-Route::get('/rental/{realEstate}', fn (RealEstate $realEstate) => view('rental', ['rentalId' => $realEstate->id]))
+Route::get('/rental/{realEstate}', fn (RealEstate $realEstate) => view('pages.property', compact('realEstate')))
     ->name('rental.show');
 
-Route::get('/rental/{realEstate}/statistics', fn (RealEstate $realEstate) => view('statistics', ['rentalID' => $realEstate->id]))
+Route::get('/rental/{realEstate}/statistics', fn (RealEstate $realEstate) => view('pages.statistics', compact('realEstate')))
     ->name('statistics');
 
 Route::get('/rental/{realEstate}/pdf', PdfController::class)->name('rental.pdf');

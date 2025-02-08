@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class RealEstate extends Model
 {
@@ -71,6 +72,12 @@ class RealEstate extends Model
     public function rentals(): HasMany
     {
         return $this->hasMany(Rental::class, 'real_estate_id');
+    }
+
+    /** Reseñas de todas las rentas del inmueble. */
+    public function comments(): HasManyThrough
+    {
+        return $this->hasManyThrough(Comment::class, Rental::class, 'real_estate_id', 'rental_id');
     }
 
     public function coverUrl(): string
