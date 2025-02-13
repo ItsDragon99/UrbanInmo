@@ -19,7 +19,11 @@ class MessageSeeder extends Seeder
         RealEstate::orderBy('id')->take(4)->get()->each(function (RealEstate $realEstate, int $i) use ($messages) {
             [$name, $email, $phone, $message] = $messages[$i];
 
-            $realEstate->user->messages()->create([
+            $sentAt = now()->subDays($i * 2 + 1)->setTime(9 + $i * 3, 15 * $i);
+
+            $realEstate->user->messages()->forceCreate([
+                'created_at' => $sentAt,
+                'updated_at' => $sentAt,
                 'name' => $name,
                 'email' => $email,
                 'phone' => $phone,

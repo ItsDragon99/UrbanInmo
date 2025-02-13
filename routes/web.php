@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PdfController;
 use App\Models\RealEstate;
 use Illuminate\Support\Facades\Route;
@@ -20,8 +21,9 @@ Route::get('/rental/{realEstate}/statistics', fn (RealEstate $realEstate) => vie
 Route::get('/rental/{realEstate}/pdf', PdfController::class)->name('rental.pdf');
 
 Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
-    Route::view('/dashboard', 'profile')->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::redirect('/profile', '/dashboard')->name('profile');
+    Route::redirect('/user/profile', '/dashboard?tab=account')->name('profile.show');
 
     Route::view('/admin', 'admin-dash')
         ->middleware('can:access-admin')

@@ -8,58 +8,34 @@
     </x-slot>
 
     <x-slot name="form">
-        <!-- Profile Photo -->
-        @if (Laravel\Jetstream\Jetstream::managesProfilePhotos())
-            <div x-data="{photoName: null, photoPreview: null}" class="col-span-6 sm:col-span-4">
-                <!-- Profile Photo File Input -->
-                <input type="file" id="photo" class="hidden"
-                            wire:model.live="photo"
-                            x-ref="photo"
-                            x-on:change="
-                                    photoName = $refs.photo.files[0].name;
-                                    const reader = new FileReader();
-                                    reader.onload = (e) => {
-                                        photoPreview = e.target.result;
-                                    };
-                                    reader.readAsDataURL($refs.photo.files[0]);
-                            " />
+        <div x-data="{ preview: null }" class="col-span-6 sm:col-span-4">
+            <x-label for="photo" value="{{ __('Photo') }}" />
 
-                <x-label for="photo" value="{{ __('Photo') }}" />
+            <div class="mt-2 flex items-center gap-4">
+                <x-ui.avatar :user="$this->user" size="lg" x-show="! preview" />
+                <img x-cloak x-show="preview" :src="preview" alt="" class="size-16 rounded-full object-cover">
 
-                <!-- Current Profile Photo -->
-                <div class="mt-2" x-show="! photoPreview">
-                    <img src="{{ $this->user->profile_photo_url }}" alt="{{ $this->user->name }}" class="rounded-full h-20 w-20 object-cover">
-                </div>
+                <input type="file" id="photo" class="hidden" accept="image/*" wire:model.live="photo" x-ref="photo"
+                    x-on:change="const r = new FileReader(); r.onload = e => preview = e.target.result; r.readAsDataURL($refs.photo.files[0])" />
 
-                <!-- New Profile Photo Preview -->
-                <div class="mt-2" x-show="photoPreview" style="display: none;">
-                    <span class="block rounded-full w-20 h-20 bg-cover bg-no-repeat bg-center"
-                          x-bind:style="'background-image: url(\'' + photoPreview + '\');'">
-                    </span>
-                </div>
-
-                <x-secondary-button class="mt-2 me-2" type="button" x-on:click.prevent="$refs.photo.click()">
+                <x-secondary-button type="button" x-on:click.prevent="$refs.photo.click()">
                     {{ __('Select A New Photo') }}
                 </x-secondary-button>
 
-                @if ($this->user->profile_photo_path)
-                    <x-secondary-button type="button" class="mt-2" wire:click="deleteProfilePhoto">
-                        {{ __('Remove Photo') }}
-                    </x-secondary-button>
+                @if ($this->user->photo)
+                    <x-ui.button variant="ghost-danger" wire:click="deleteProfilePhoto">{{ __('Remove Photo') }}</x-ui.button>
                 @endif
-
-                <x-input-error for="photo" class="mt-2" />
             </div>
-        @endif
 
-        <!-- Name -->
+            <x-input-error for="photo" class="mt-2" />
+        </div>
+
         <div class="col-span-6 sm:col-span-4">
             <x-label for="name" value="{{ __('Name') }}" />
             <x-input id="name" type="text" class="mt-1 block w-full" wire:model="state.name" required autocomplete="name" />
             <x-input-error for="name" class="mt-2" />
         </div>
 
-        <!-- Email -->
         <div class="col-span-6 sm:col-span-4">
             <x-label for="email" value="{{ __('Email') }}" />
             <x-input id="email" type="email" class="mt-1 block w-full" wire:model="state.email" required autocomplete="username" />
@@ -69,17 +45,22 @@
                 <p class="text-sm mt-2">
                     {{ __('Your email address is unverified.') }}
 
-                    <button type="button" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" wire:click.prevent="sendEmailVerification">
+                    <button type="button" class="underline text-sm text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:text-stone-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500" wire:click.prevent="sendEmailVerification">
                         {{ __('Click here to re-send the verification email.') }}
                     </button>
                 </p>
 
                 @if ($this->verificationLinkSent)
-                    <p class="mt-2 font-medium text-sm text-green-600">
+                    <p class="mt-2 font-medium text-sm text-brand-700">
                         {{ __('A new verification link has been sent to your email address.') }}
                     </p>
                 @endif
             @endif
+        </div>
+        <div class="col-span-6 sm:col-span-4">
+            <x-label for="phone" value="{{ __('Phone') }}" />
+            <x-input id="phone" type="tel" maxlength="10" class="mt-1 block w-full" wire:model="state.phone" autocomplete="tel" placeholder="10 dígitos" />
+            <x-input-error for="phone" class="mt-2" />
         </div>
     </x-slot>
 

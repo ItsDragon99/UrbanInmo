@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class RealEstate extends Model
 {
-    /** @use HasFactory<\Database\Factories\RealEstateFactory> */
     use HasFactory;
 
     public const TYPES = ['Casa', 'Departamento', 'Oficina'];
@@ -74,10 +73,18 @@ class RealEstate extends Model
         return $this->hasMany(Rental::class, 'real_estate_id');
     }
 
-    /** Reseñas de todas las rentas del inmueble. */
     public function comments(): HasManyThrough
     {
         return $this->hasManyThrough(Comment::class, Rental::class, 'real_estate_id', 'rental_id');
+    }
+
+    public function syncOccupancy(): void
+    {
+        $this->forceFill([
+            'is_occupied' => $this->rentals()
+                ->where(fn (Builder $q) => $q->whereNull('rent_end')->orWhereDate('rent_end', '>=', today()))
+                ->exists(),
+        ])->saveQuietly();
     }
 
     public function coverUrl(): string
@@ -85,11 +92,7 @@ class RealEstate extends Model
         return $this->photos->first()?->url ?? asset('img/defaultRental.jpg');
     }
 
-    /**
-     * Filtros compartidos por la API y por los componentes Livewire.
-     *
-     * @param  array<string, mixed>  $filters
-     */
+    /** @param  array<string, mixed>  $filters */
     public function scopeFilter(Builder $query, array $filters): Builder
     {
         return $query

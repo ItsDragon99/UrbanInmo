@@ -22,12 +22,8 @@
                     <p class="text-sm text-gray-600 dark:text-gray-400">Location: {{ $rental->address->address }},
                         {{ $rental->address->city }}, {{ $rental->address->state }}</p>
                     <div class=" space-x-2 flex mt-4 w-full flex-row justify-evenly">
-                        <div class="w-1/2">
-                            @livewire('new-rentals-form', ['user_id' => null, 'realEstateId' => $rental->id], key($rental->id))
-                        </div>
-                        <div class="w-1/2">
-                            @livewire('confirmar-borrar-modal-real-estate', ['rental' => $rental])
-                        </div>
+                        <x-ui.button variant="secondary" size="sm" icon="pencil" x-on:click="$dispatch('edit-real-estate', { id: {{ $rental->id }} })">Editar</x-ui.button>
+                        <x-ui.button variant="ghost-danger" size="sm" icon="trash" x-on:click="$dispatch('confirm-delete', { model: 'real-estate', id: {{ $rental->id }} })">Borrar</x-ui.button>
                     </div>
                 </div>
             </div>

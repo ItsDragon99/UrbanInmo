@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Rental extends Model
 {
-    /** @use HasFactory<\Database\Factories\RentalFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -20,6 +19,12 @@ class Rental extends Model
         'real_estate_id',
         'user_id',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(fn (Rental $rental) => $rental->realEstate?->syncOccupancy());
+        static::deleted(fn (Rental $rental) => $rental->realEstate?->syncOccupancy());
+    }
 
     protected function casts(): array
     {

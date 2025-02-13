@@ -14,7 +14,8 @@ class JetstreamServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // la cuenta se muestra dentro del dashboard
+        Jetstream::ignoreRoutes();
     }
 
     /**

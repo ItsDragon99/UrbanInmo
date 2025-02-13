@@ -2,13 +2,12 @@
 
 namespace App\Validation;
 
+use App\Models\Address;
 use App\Models\RealEstate;
 use Illuminate\Validation\Rule;
 
-/** Reglas de inmuebles, compartidas por la API y el formulario web. */
 final class RealEstateRules
 {
-    /** @return array<string, array<int, mixed>> */
     public static function property(): array
     {
         return [
@@ -26,21 +25,19 @@ final class RealEstateRules
         ];
     }
 
-    /** Campos de la dirección, sin prefijo. @return array<string, array<int, mixed>> */
     public static function address(): array
     {
         return [
             'address' => ['required', 'string', 'max:254'],
             'zipcode' => ['required', 'string', 'max:20'],
             'city' => ['required', 'string', 'max:100'],
-            'state' => ['required', 'string', 'max:100'],
+            'state' => ['required', Rule::in(Address::STATES)],
             'country' => ['required', 'string', 'max:100'],
             'x' => ['required', 'numeric', 'between:-90,90'],
             'y' => ['required', 'numeric', 'between:-180,180'],
         ];
     }
 
-    /** @return array<string, array<int, mixed>> */
     public static function photos(bool $required = true): array
     {
         return [
@@ -49,7 +46,6 @@ final class RealEstateRules
         ];
     }
 
-    /** Alta completa: inmueble + dirección anidada + fotos. */
     public static function store(): array
     {
         return [
@@ -60,7 +56,6 @@ final class RealEstateRules
         ];
     }
 
-    /** Actualización parcial: inmueble y dirección (las fotos van por su endpoint). */
     public static function update(): array
     {
         return [

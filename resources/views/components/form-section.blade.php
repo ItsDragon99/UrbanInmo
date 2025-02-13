@@ -1,24 +1,20 @@
 @props(['submit'])
 
-<div {{ $attributes->merge(['class' => 'md:grid md:grid-cols-3 md:gap-6']) }}>
+<div {{ $attributes->merge(['class' => 'grid gap-4 md:grid-cols-3 md:gap-8']) }}>
     <x-section-title>
         <x-slot name="title">{{ $title }}</x-slot>
         <x-slot name="description">{{ $description }}</x-slot>
     </x-section-title>
 
-    <div class="mt-5 md:mt-0 md:col-span-2">
-        <form wire:submit="{{ $submit }}">
-            <div class="px-4 py-5 bg-white sm:p-6 shadow {{ isset($actions) ? 'sm:rounded-tl-md sm:rounded-tr-md' : 'sm:rounded-md' }}">
-                <div class="grid grid-cols-6 gap-6">
-                    {{ $form }}
-                </div>
-            </div>
+    <form wire:submit="{{ $submit }}" class="overflow-hidden rounded-lg border border-stone-200 bg-white md:col-span-2 dark:border-stone-800 dark:bg-stone-900">
+        <div class="grid grid-cols-6 gap-5 p-5 sm:p-6">
+            {{ $form }}
+        </div>
 
-            @if (isset($actions))
-                <div class="flex items-center justify-end px-4 py-3 bg-gray-50 text-end sm:px-6 shadow sm:rounded-bl-md sm:rounded-br-md">
-                    {{ $actions }}
-                </div>
-            @endif
-        </form>
-    </div>
+        @if (isset($actions))
+            <div class="flex items-center justify-end gap-3 border-t border-stone-200 bg-sand-50 px-5 py-3 sm:px-6 dark:border-stone-800 dark:bg-stone-900">
+                {{ $actions }}
+            </div>
+        @endif
+    </form>
 </div>

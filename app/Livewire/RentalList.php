@@ -17,7 +17,7 @@ class RentalList extends Component
 
 
     public $rentals;
-    #[On('rentalDeleted')]
+    #[On('real-estate-deleted'), On('real-estate-saved')]
     public function mount()
     {
         // Fetch all rentals with their related address and photos

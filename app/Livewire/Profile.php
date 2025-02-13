@@ -2,65 +2,87 @@
 
 namespace App\Livewire;
 
-use App\Models\Comment;
 use App\Models\Message;
-use App\Models\RealEstate;
-use App\Models\Rental;
 use App\Models\User;
-use Livewire\Component;
-use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
+use Livewire\Component;
 
 class Profile extends Component
 {
-    public $messages;
-    public $realEstates;
-    public $selectedProperty;
+    public const TABS = ['overview', 'properties', 'messages', 'rentals', 'account'];
 
-    public $rentalRealEstate;
+    #[Url]
+    public string $tab = 'overview';
 
-    public $rentWithComment;
-    
-    #[On('realEstateUpdated')]
-    public function mount()
+    public function mount(): void
     {
-        $this->messages = Message::where('user_id', Auth::user()->id)->get();
-        $this->realEstates = RealEstate::with(['address', 'photos'])
-            ->where('user_id', Auth::user()->id)
+        if (! in_array($this->tab, self::TABS, true)) {
+            $this->tab = 'overview';
+        }
+
+        if (request()->boolean('new')) {
+            $this->dispatch('create-real-estate');
+        }
+    }
+
+    #[On('real-estate-saved'), On('real-estate-deleted'), On('rental-saved'), On('review-saved'), On('message-deleted')]
+    public function refresh(): void
+    {
+        unset($this->properties, $this->inbox, $this->rentals, $this->stats);
+    }
+
+    #[Computed]
+    public function user(): User
+    {
+        return auth()->user();
+    }
+
+    #[Computed]
+    public function properties()
+    {
+        return $this->user->realEstates()
+            ->with(['address', 'photos'])
+            ->withCount('rentals')
+            ->withAvg('comments', 'rating')
+            ->latest()
             ->get();
-        $this->selectedProperty = $this->realEstates->first();
-        $rentals = Rental::where('user_id', Auth::user()->id)->get();
-        $comments = Comment::where('user_id', Auth::user()->id)->get();
-
-        $this->rentWithComment = $rentals;
-
-        foreach ($this->rentWithComment as $rental) {
-            $rental->comment = $comments->where('rental_id', $rental->id)->first();
-        }
-        // var_dump($comments);
-        // var_dump($this->rentWithComment);
     }
-    public function loadRealEstateTitle($rental_id)
+
+    #[Computed]
+    public function inbox()
     {
-        $rentalRealEstate = RealEstate::find(
-            Rental::find($rental_id)->real_estate_id
-        );
-        return $this->rentalRealEstate = $rentalRealEstate->title;
+        return $this->user->messages()->with('realEstate')->latest()->get();
     }
 
-    public function updatePropertyInfo($propertyId)
+    #[Computed]
+    public function rentals()
     {
-        $this->selectedProperty = $this->realEstates->find($propertyId);
-        $rentals = Rental::where('user_id', Auth::user()->id)->get();
-        $comments = Comment::where('user_id', Auth::user()->id)->get();
-
-        $this->rentWithComment = $rentals;
-
-        foreach ($this->rentWithComment as $rental) {
-            $rental->comment = $comments->where('rental_id', $rental->id)->first();
-        }
+        return $this->user->rentals()->with(['realEstate.photos', 'realEstate.address', 'comment'])->latest('rent_start')->get();
     }
 
+    #[Computed]
+    public function stats(): array
+    {
+        $properties = $this->properties;
+
+        return [
+            'properties' => $properties->count(),
+            'occupied' => $properties->where('is_occupied', true)->count(),
+            'income' => $properties->where('is_occupied', true)->sum('price'),
+            'messages' => $this->inbox->count(),
+            'rating' => $properties->whereNotNull('comments_avg_rating')->avg('comments_avg_rating'),
+        ];
+    }
+
+    public function deleteMessage(int $id): void
+    {
+        $message = Message::findOrFail($id);
+        $this->authorize('delete', $message);
+        $message->delete();
+        $this->refresh();
+    }
 
     public function render()
     {

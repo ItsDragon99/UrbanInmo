@@ -7,6 +7,8 @@
 
 <body>
     @livewire("admin-dashboard")
+    <livewire:real-estate-form />
+    <livewire:confirm-delete />
 </body>
 
 </html>
