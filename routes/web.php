@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PdfController;
 use App\Models\RealEstate;
@@ -25,7 +26,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::redirect('/profile', '/dashboard')->name('profile');
     Route::redirect('/user/profile', '/dashboard?tab=account')->name('profile.show');
 
-    Route::view('/admin', 'admin-dash')
+    Route::get('/admin', AdminController::class)
         ->middleware('can:access-admin')
         ->name('admin-dashboard');
 });
