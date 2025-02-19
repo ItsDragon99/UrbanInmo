@@ -32,6 +32,19 @@ class PagesTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk();
     }
 
+    public function test_profile_and_admin_tabs_render(): void
+    {
+        $admin = User::factory()->admin()->create();
+        RealEstate::factory()->for($admin)->create();
+
+        foreach (['overview', 'properties', 'messages', 'rentals'] as $tab) {
+            $this->actingAs($admin)->get('/dashboard?tab='.$tab)->assertOk();
+        }
+        foreach (['overview', 'users', 'properties'] as $tab) {
+            $this->actingAs($admin)->get('/admin?tab='.$tab)->assertOk();
+        }
+    }
+
     public function test_admin_panel_is_restricted_to_staff(): void
     {
         $this->get('/admin')->assertRedirect('/login');
