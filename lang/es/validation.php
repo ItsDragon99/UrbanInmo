@@ -1,0 +1,87 @@
+<?php
+
+/*
+| Mensajes de validación en español (subconjunto de las reglas que usa la
+| aplicación; cualquier otra regla cae en el idioma de respaldo).
+*/
+
+return [
+    'accepted' => 'Debes aceptar :attribute.',
+    'after' => ':Attribute debe ser una fecha posterior a :date.',
+    'after_or_equal' => ':Attribute debe ser una fecha posterior o igual a :date.',
+    'array' => ':Attribute debe ser una lista.',
+    'before' => ':Attribute debe ser una fecha anterior a :date.',
+    'between' => [
+        'array' => ':Attribute debe tener entre :min y :max elementos.',
+        'file' => ':Attribute debe pesar entre :min y :max kilobytes.',
+        'numeric' => ':Attribute debe estar entre :min y :max.',
+        'string' => ':Attribute debe tener entre :min y :max caracteres.',
+    ],
+    'boolean' => ':Attribute debe ser verdadero o falso.',
+    'confirmed' => 'La confirmación de :attribute no coincide.',
+    'current_password' => 'La contraseña es incorrecta.',
+    'date' => ':Attribute no es una fecha válida.',
+    'digits' => ':Attribute debe tener :digits dígitos.',
+    'email' => ':Attribute debe ser un correo electrónico válido.',
+    'enum' => 'El valor de :attribute no es válido.',
+    'exists' => 'El valor de :attribute no existe.',
+    'file' => ':Attribute debe ser un archivo.',
+    'gte' => [
+        'numeric' => ':Attribute debe ser mayor o igual que :value.',
+    ],
+    'image' => ':Attribute debe ser una imagen.',
+    'in' => 'El valor de :attribute no es válido.',
+    'integer' => ':Attribute debe ser un número entero.',
+    'lowercase' => ':Attribute debe estar en minúsculas.',
+    'max' => [
+        'array' => ':Attribute no debe tener más de :max elementos.',
+        'file' => ':Attribute no debe pesar más de :max kilobytes.',
+        'numeric' => ':Attribute no debe ser mayor que :max.',
+        'string' => ':Attribute no debe tener más de :max caracteres.',
+    ],
+    'mimes' => ':Attribute debe ser un archivo de tipo: :values.',
+    'min' => [
+        'array' => ':Attribute debe tener al menos :min elementos.',
+        'file' => ':Attribute debe pesar al menos :min kilobytes.',
+        'numeric' => ':Attribute debe ser al menos :min.',
+        'string' => ':Attribute debe tener al menos :min caracteres.',
+    ],
+    'numeric' => ':Attribute debe ser un número.',
+    'password' => [
+        'letters' => ':Attribute debe contener al menos una letra.',
+        'mixed' => ':Attribute debe contener mayúsculas y minúsculas.',
+        'numbers' => ':Attribute debe contener al menos un número.',
+        'symbols' => ':Attribute debe contener al menos un símbolo.',
+        'uncompromised' => ':Attribute apareció en una filtración de datos; elige otra.',
+    ],
+    'required' => ':Attribute es obligatorio.',
+    'string' => ':Attribute debe ser texto.',
+    'unique' => ':Attribute ya está registrado.',
+    'uploaded' => 'No se pudo subir :attribute.',
+
+    'attributes' => [
+        'name' => 'el nombre',
+        'email' => 'el correo electrónico',
+        'password' => 'la contraseña',
+        'phone' => 'el teléfono',
+        'message' => 'el mensaje',
+        'title' => 'el título',
+        'description' => 'la descripción',
+        'type' => 'el tipo',
+        'size' => 'la superficie',
+        'rooms' => 'las recámaras',
+        'bathrooms' => 'los baños',
+        'price' => 'el precio',
+        'min_price' => 'el precio mínimo',
+        'max_price' => 'el precio máximo',
+        'photos' => 'las fotos',
+        'photo' => 'la foto',
+        'role' => 'el rol',
+        'comment' => 'el comentario',
+        'rating' => 'la calificación',
+        'rent_start' => 'la fecha de inicio',
+        'rent_end' => 'la fecha de fin',
+        'user_id' => 'el usuario',
+        'terms' => 'los términos',
+    ],
+];
