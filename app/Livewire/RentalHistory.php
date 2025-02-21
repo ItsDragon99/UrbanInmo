@@ -3,23 +3,17 @@
 namespace App\Livewire;
 
 use App\Models\RealEstate;
-use App\Models\Rental;
 use App\Models\User;
 use App\Validation\RentalRules;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-/**
- * Historial de rentas de un inmueble con alta y edición en el mismo modal.
- * Une RentList y RentDetails (que se montaba una vez por renta).
- */
 class RentalHistory extends Component
 {
     public bool $open = false;
 
     public ?int $realEstateId = null;
 
-    /** null = solo listado; 0 = nueva renta; >0 = edición. */
     public ?int $editing = null;
 
     public string $tenantSearch = '';

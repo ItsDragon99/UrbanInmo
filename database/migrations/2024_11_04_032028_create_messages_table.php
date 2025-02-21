@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->string('name');
             $table->string('email');
-            $table->string('phone',10); 
+            $table->string('phone', 10);
             $table->text('message');
             $table->timestamps();
         });

@@ -41,7 +41,7 @@ return new class extends Migration
             $table->dropForeign(['user_id']);
             $table->dropForeign(['id_address']);
         });
-        
+
         Schema::dropIfExists('real_estate');
     }
 };
