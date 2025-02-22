@@ -1,0 +1,68 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    name: PHP 8.2 · PostgreSQL 13
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:13-alpine
+        env:
+          POSTGRES_DB: urbaninmo
+          POSTGRES_USER: urbaninmo
+          POSTGRES_PASSWORD: secret
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U urbaninmo"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: urbaninmo
+      DB_USERNAME: urbaninmo
+      DB_PASSWORD: secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_pgsql, pdo_sqlite, gd, zip, intl, bcmath
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Dependencias
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+
+      - name: Estilo de código (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Build de assets
+        run: npm run build
+
+      - name: Preparar aplicación
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # Verifica migraciones (incluida la vista/función de PostgreSQL) y seeders.
+      - name: Migraciones y seeders en PostgreSQL 13
+        run: php artisan migrate:fresh --seed --force
+
+      - name: Pruebas
+        run: php artisan test
