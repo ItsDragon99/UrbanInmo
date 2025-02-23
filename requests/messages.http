@@ -1,0 +1,31 @@
+# Mensajes de contacto
+@baseUrl = http://localhost:8000/api/v1
+@email = oliver@example.com
+@password = password123
+
+### Iniciar sesión (los demás requests reutilizan el token)
+# @name login
+POST {{baseUrl}}/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}", "device_name": "rest-client" }
+
+@token = {{login.response.body.token}}
+
+### Contactar al propietario (público, máx. 5 por minuto por IP)
+POST {{baseUrl}}/real-estates/2/messages
+Accept: application/json
+Content-Type: application/json
+
+{ "name": "Mariana López", "email": "mariana@example.com", "phone": "5544332211", "message": "¿Sigue disponible?" }
+
+### Mi bandeja
+GET {{baseUrl}}/me/messages
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Eliminar mensaje (destinatario o admin)
+DELETE {{baseUrl}}/messages/1
+Accept: application/json
+Authorization: Bearer {{token}}

@@ -1,0 +1,51 @@
+# Rentas
+@baseUrl = http://localhost:8000/api/v1
+@email = oliver@example.com
+@password = password123
+
+### Iniciar sesión (los demás requests reutilizan el token)
+# @name login
+POST {{baseUrl}}/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}", "device_name": "rest-client" }
+
+@token = {{login.response.body.token}}
+
+### Historial de un inmueble (propietario o staff)
+GET {{baseUrl}}/real-estates/2/rentals
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Registrar renta (sin rent_end = vigente; el inmueble pasa a ocupado)
+# @name rental
+POST {{baseUrl}}/real-estates/2/rentals
+Accept: application/json
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "user_id": 6, "rent_start": "2025-01-01" }
+
+### Ver renta (inquilino, propietario o staff)
+GET {{baseUrl}}/rentals/{{rental.response.body.data.id}}
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Terminar renta
+PATCH {{baseUrl}}/rentals/{{rental.response.body.data.id}}
+Accept: application/json
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "rent_end": "2025-12-31", "reason_end": "Fin de contrato" }
+
+### Eliminar renta
+DELETE {{baseUrl}}/rentals/{{rental.response.body.data.id}}
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Mis rentas como inquilino
+GET {{baseUrl}}/me/rentals
+Accept: application/json
+Authorization: Bearer {{token}}

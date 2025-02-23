@@ -1,0 +1,40 @@
+# Reseñas
+@baseUrl = http://localhost:8000/api/v1
+@email = oliver@example.com
+@password = password123
+
+### Iniciar sesión (los demás requests reutilizan el token)
+# @name login
+POST {{baseUrl}}/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}", "device_name": "rest-client" }
+
+@token = {{login.response.body.token}}
+
+### Reseñas públicas de un inmueble (incluye meta.average_rating)
+GET {{baseUrl}}/real-estates/1/reviews
+Accept: application/json
+
+### Reseñar una renta terminada (solo el inquilino, una vez)
+# @name review
+POST {{baseUrl}}/rentals/1/review
+Accept: application/json
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "comment": "Excelente ubicación y muy buen trato.", "rating": 5 }
+
+### Editar mi reseña
+PATCH {{baseUrl}}/comments/{{review.response.body.data.id}}
+Accept: application/json
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "rating": 4 }
+
+### Eliminar reseña (autor o staff)
+DELETE {{baseUrl}}/comments/{{review.response.body.data.id}}
+Accept: application/json
+Authorization: Bearer {{token}}

@@ -1,0 +1,32 @@
+# Fotos de un inmueble
+@baseUrl = http://localhost:8000/api/v1
+@email = oliver@example.com
+@password = password123
+
+### Iniciar sesión (los demás requests reutilizan el token)
+# @name login
+POST {{baseUrl}}/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}", "device_name": "rest-client" }
+
+@token = {{login.response.body.token}}
+
+### Agregar fotos (solo propietario o staff)
+POST {{baseUrl}}/real-estates/2/photos
+Accept: application/json
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=UrbanInmo
+
+--UrbanInmo
+Content-Disposition: form-data; name="photos[]"; filename="sala.jpg"
+Content-Type: image/jpeg
+
+< ../database/seeders/images/foto-05.jpg
+--UrbanInmo--
+
+### Eliminar una foto (422 si es la última del inmueble)
+DELETE {{baseUrl}}/photos/1
+Accept: application/json
+Authorization: Bearer {{token}}

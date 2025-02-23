@@ -1,0 +1,37 @@
+# Usuarios (listar requiere admin o mod)
+@baseUrl = http://localhost:8000/api/v1
+@email = alvaradojose@example.com
+@password = password123
+
+### Iniciar sesión (los demás requests reutilizan el token)
+# @name login
+POST {{baseUrl}}/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}", "device_name": "rest-client" }
+
+@token = {{login.response.body.token}}
+
+### Listar con búsqueda y filtro por rol
+GET {{baseUrl}}/users?search=flores&role=mod&per_page=20
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Ver usuario (él mismo o staff)
+GET {{baseUrl}}/users/4
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Actualizar datos y rol (el rol solo lo cambia un admin, nunca el propio)
+PATCH {{baseUrl}}/users/4
+Accept: application/json
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "phone": "5511223344", "role": "mod" }
+
+### Eliminar usuario (solo admin)
+DELETE {{baseUrl}}/users/12
+Accept: application/json
+Authorization: Bearer {{token}}

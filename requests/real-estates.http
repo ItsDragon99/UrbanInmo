@@ -1,0 +1,109 @@
+# Inmuebles
+@baseUrl = http://localhost:8000/api/v1
+@email = oliver@example.com
+@password = password123
+
+### Iniciar sesión (los demás requests reutilizan el token)
+# @name login
+POST {{baseUrl}}/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}", "device_name": "rest-client" }
+
+@token = {{login.response.body.token}}
+
+### Catálogo público con filtros, orden y paginación
+GET {{baseUrl}}/real-estates?state=Jalisco&type=Casa&min_price=10000&max_price=40000&rooms=2&sort=price&per_page=6
+Accept: application/json
+
+### Búsqueda por texto
+GET {{baseUrl}}/real-estates?search=alberca
+Accept: application/json
+
+### Detalle
+GET {{baseUrl}}/real-estates/1
+Accept: application/json
+
+### Publicar (multipart: datos + fotos). El propietario es el usuario del token.
+# @name created
+POST {{baseUrl}}/real-estates
+Accept: application/json
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=UrbanInmo
+
+--UrbanInmo
+Content-Disposition: form-data; name="title"
+
+Loft en la Roma Norte
+--UrbanInmo
+Content-Disposition: form-data; name="type"
+
+Departamento
+--UrbanInmo
+Content-Disposition: form-data; name="size"
+
+65
+--UrbanInmo
+Content-Disposition: form-data; name="rooms"
+
+1
+--UrbanInmo
+Content-Disposition: form-data; name="bathrooms"
+
+1
+--UrbanInmo
+Content-Disposition: form-data; name="price"
+
+16500
+--UrbanInmo
+Content-Disposition: form-data; name="has_garage"
+
+0
+--UrbanInmo
+Content-Disposition: form-data; name="address[address]"
+
+Orizaba 101
+--UrbanInmo
+Content-Disposition: form-data; name="address[zipcode]"
+
+06700
+--UrbanInmo
+Content-Disposition: form-data; name="address[city]"
+
+Cuauhtémoc
+--UrbanInmo
+Content-Disposition: form-data; name="address[state]"
+
+Ciudad de México
+--UrbanInmo
+Content-Disposition: form-data; name="address[country]"
+
+México
+--UrbanInmo
+Content-Disposition: form-data; name="address[x]"
+
+19.4180
+--UrbanInmo
+Content-Disposition: form-data; name="address[y]"
+
+-99.1590
+--UrbanInmo
+Content-Disposition: form-data; name="photos[]"; filename="foto.jpg"
+Content-Type: image/jpeg
+
+< ../database/seeders/images/foto-11.jpg
+--UrbanInmo--
+
+### Actualización parcial (JSON; la dirección también es parcial)
+PATCH {{baseUrl}}/real-estates/{{created.response.body.data.id}}
+Accept: application/json
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "price": 17000, "address": { "zipcode": "06700" } }
+
+### Eliminar (borra dirección, fotos, rentas y reseñas)
+DELETE {{baseUrl}}/real-estates/{{created.response.body.data.id}}
+Accept: application/json
+Authorization: Bearer {{token}}
