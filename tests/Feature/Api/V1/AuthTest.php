@@ -45,6 +45,7 @@ class AuthTest extends TestCase
         $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'password'])
             ->assertOk()
             ->assertJsonPath('user.id', $user->id)
+            ->assertJsonPath('user.email', $user->email)
             ->assertJsonStructure(['token']);
     }
 
