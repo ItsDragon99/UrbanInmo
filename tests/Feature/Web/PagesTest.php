@@ -20,6 +20,12 @@ class PagesTest extends TestCase
         $this->get(route('statistics', $realEstate))->assertOk();
     }
 
+    public function test_api_documentation_is_served(): void
+    {
+        $this->get('/docs')->assertOk()->assertSee('swagger-ui', false);
+        $this->get('/docs/openapi.yaml')->assertOk()->assertHeader('Content-Type', 'application/yaml');
+    }
+
     public function test_missing_property_returns_404(): void
     {
         $this->get('/rental/999')->assertNotFound();
@@ -37,12 +43,27 @@ class PagesTest extends TestCase
         $admin = User::factory()->admin()->create();
         RealEstate::factory()->for($admin)->create();
 
-        foreach (['overview', 'properties', 'messages', 'rentals'] as $tab) {
+        foreach (['overview', 'properties', 'messages', 'rentals', 'account'] as $tab) {
             $this->actingAs($admin)->get('/dashboard?tab='.$tab)->assertOk();
         }
-        foreach (['overview', 'users', 'properties'] as $tab) {
+        foreach (['overview', 'users', 'properties', 'account'] as $tab) {
             $this->actingAs($admin)->get('/admin?tab='.$tab)->assertOk();
         }
+    }
+
+    public function test_account_settings_live_in_the_dashboard(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/user/profile')->assertRedirect('/dashboard?tab=account');
+        $this->actingAs($user)->get('/dashboard?tab=account')->assertOk()->assertSee(__('Update Password'));
+        $this->actingAs(User::factory()->admin()->create())->get('/admin?tab=account')->assertOk()->assertSee(__('Update Password'));
+    }
+
+    public function test_users_can_log_out(): void
+    {
+        $this->actingAs(User::factory()->create())->post('/logout')->assertRedirect('/');
+        $this->assertGuest();
     }
 
     public function test_admin_panel_is_restricted_to_staff(): void

@@ -1,0 +1,842 @@
+openapi: 3.0.3
+info:
+  title: UrbanInmo API
+  version: 1.0.0
+  description: |
+    API REST de UrbanInmo para publicar, buscar y administrar inmuebles en renta.
+
+    - Autenticación con tokens de Laravel Sanctum: `Authorization: Bearer {token}`.
+    - Respuestas siempre en JSON; los mensajes de validación están en español.
+    - Guía con ejemplos y reglas de negocio: [docs/API.md](https://github.com/ItsDragon99/urbaninmo/blob/main/docs/API.md).
+
+    Con el proyecto levantado, la documentación interactiva está en http://localhost:8000/docs.
+    También puedes abrir este archivo en https://editor.swagger.io o importarlo en Postman/Insomnia.
+  license:
+    name: MIT
+    url: https://github.com/ItsDragon99/urbaninmo/blob/main/LICENSE
+servers:
+  - url: /api/v1
+    description: Mismo servidor que sirve la documentación (/docs)
+  - url: http://localhost:8000/api/v1
+    description: Docker / php artisan serve
+
+tags:
+  - name: Auth
+    description: Registro, login y tokens de Sanctum
+  - name: Inmuebles
+    description: Catálogo público y gestión de inmuebles con dirección y fotos
+  - name: Fotos
+    description: Fotos de un inmueble
+  - name: Rentas
+    description: Historial de inquilinos por inmueble
+  - name: Reseñas
+    description: Calificaciones de inquilinos al terminar una renta
+  - name: Mensajes
+    description: Contacto entre interesados y propietarios
+  - name: Usuarios
+    description: Administración de usuarios (staff)
+
+paths:
+  /auth/register:
+    post:
+      operationId: register
+      security: []
+      tags: [Auth]
+      summary: Crear cuenta
+      description: Crea un usuario con rol `user` (el campo `role` se ignora) y devuelve un token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Token' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/login:
+    post:
+      operationId: login
+      security: []
+      tags: [Auth]
+      summary: Iniciar sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: oliver@example.com }
+                password: { type: string, example: password123 }
+                device_name: { type: string, example: mi-app }
+      responses:
+        '200': { $ref: '#/components/responses/Token' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/me:
+    get:
+      operationId: me
+      tags: [Auth]
+      summary: Usuario autenticado
+      security: [{ sanctum: [] }]
+      responses:
+        '200':
+          description: Usuario
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [Auth]
+      summary: Revocar el token actual
+      security: [{ sanctum: [] }]
+      responses:
+        '204': { description: Token revocado }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /real-estates:
+    get:
+      operationId: listRealEstates
+      security: []
+      tags: [Inmuebles]
+      summary: Catálogo público
+      parameters:
+        - { name: search, in: query, schema: { type: string }, description: Texto en título o descripción }
+        - { name: type, in: query, schema: { $ref: '#/components/schemas/RealEstateType' } }
+        - { name: state, in: query, schema: { type: string }, example: Jalisco }
+        - { name: city, in: query, schema: { type: string } }
+        - { name: zipcode, in: query, schema: { type: string } }
+        - { name: rooms, in: query, schema: { type: integer, minimum: 1 }, description: Recámaras mínimas }
+        - { name: bathrooms, in: query, schema: { type: integer, minimum: 1 }, description: Baños mínimos }
+        - { name: min_price, in: query, schema: { type: number, minimum: 0 } }
+        - { name: max_price, in: query, schema: { type: number, minimum: 0 } }
+        - { name: is_occupied, in: query, schema: { type: boolean } }
+        - { name: user_id, in: query, schema: { type: integer }, description: Inmuebles de un propietario }
+        - { name: sort, in: query, schema: { type: string, enum: [price, -price, created_at, -created_at], default: -created_at } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 12 } }
+        - { $ref: '#/components/parameters/Page' }
+      responses:
+        '200':
+          description: Lista paginada
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/RealEstate' } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    post:
+      operationId: createRealEstate
+      tags: [Inmuebles]
+      summary: Publicar inmueble
+      description: El propietario es siempre el usuario autenticado.
+      security: [{ sanctum: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/RealEstateInput' }
+            encoding:
+              photos[]: { contentType: 'image/jpeg, image/png, image/webp' }
+      responses:
+        '201': { $ref: '#/components/responses/RealEstate' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /real-estates/{realEstate}:
+    parameters: [{ $ref: '#/components/parameters/RealEstateId' }]
+    get:
+      operationId: getRealEstate
+      security: []
+      tags: [Inmuebles]
+      summary: Detalle de un inmueble
+      responses:
+        '200': { $ref: '#/components/responses/RealEstate' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: updateRealEstate
+      tags: [Inmuebles]
+      summary: Actualización parcial
+      description: 'Permiso: propietario o staff. Todos los campos son opcionales, incluida la dirección.'
+      security: [{ sanctum: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RealEstatePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/RealEstate' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      operationId: deleteRealEstate
+      tags: [Inmuebles]
+      summary: Eliminar inmueble
+      description: 'Permiso: propietario o staff. Borra dirección, fotos (archivos incluidos), rentas y reseñas.'
+      security: [{ sanctum: [] }]
+      responses:
+        '204': { description: Eliminado }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /real-estates/{realEstate}/photos:
+    parameters: [{ $ref: '#/components/parameters/RealEstateId' }]
+    post:
+      operationId: addPhotos
+      tags: [Fotos]
+      summary: Agregar fotos
+      security: [{ sanctum: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: ['photos[]']
+              properties:
+                photos[]:
+                  type: array
+                  minItems: 1
+                  maxItems: 10
+                  items: { type: string, format: binary }
+      responses:
+        '201':
+          description: Todas las fotos del inmueble
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Photo' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /photos/{photo}:
+    delete:
+      operationId: deletePhoto
+      tags: [Fotos]
+      summary: Eliminar foto
+      description: Responde 422 si es la última foto del inmueble.
+      security: [{ sanctum: [] }]
+      parameters: [{ name: photo, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '204': { description: Eliminada }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { description: El inmueble debe conservar al menos una foto }
+
+  /real-estates/{realEstate}/rentals:
+    parameters: [{ $ref: '#/components/parameters/RealEstateId' }]
+    get:
+      operationId: listRealEstateRentals
+      tags: [Rentas]
+      summary: Historial de rentas del inmueble
+      description: 'Permiso: propietario o staff.'
+      security: [{ sanctum: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/RentalList' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      operationId: createRental
+      tags: [Rentas]
+      summary: Registrar renta
+      description: Sin `rent_end` la renta queda vigente y el inmueble pasa a ocupado.
+      security: [{ sanctum: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RentalInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Rental' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /rentals/{rental}:
+    parameters: [{ $ref: '#/components/parameters/RentalId' }]
+    get:
+      operationId: getRental
+      tags: [Rentas]
+      summary: Detalle de una renta
+      description: 'Permiso: inquilino, propietario o staff.'
+      security: [{ sanctum: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Rental' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: updateRental
+      tags: [Rentas]
+      summary: Actualizar renta (p. ej. cerrarla)
+      security: [{ sanctum: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RentalInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Rental' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      operationId: deleteRental
+      tags: [Rentas]
+      summary: Eliminar renta y su reseña
+      security: [{ sanctum: [] }]
+      responses:
+        '204': { description: Eliminada }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /me/rentals:
+    get:
+      operationId: myRentals
+      tags: [Rentas]
+      summary: Mis rentas como inquilino
+      security: [{ sanctum: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/RentalList' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /real-estates/{realEstate}/reviews:
+    parameters: [{ $ref: '#/components/parameters/RealEstateId' }]
+    get:
+      operationId: listReviews
+      security: []
+      tags: [Reseñas]
+      summary: Reseñas públicas del inmueble
+      parameters: [{ $ref: '#/components/parameters/Page' }]
+      responses:
+        '200':
+          description: Lista paginada con promedio
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Review' } }
+                  links: { $ref: '#/components/schemas/Paginated/properties/links' }
+                  meta:
+                    allOf:
+                      - $ref: '#/components/schemas/Paginated/properties/meta'
+                      - type: object
+                        properties:
+                          average_rating: { type: number, example: 4.3 }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /rentals/{rental}/review:
+    parameters: [{ $ref: '#/components/parameters/RentalId' }]
+    post:
+      operationId: createReview
+      tags: [Reseñas]
+      summary: Reseñar una renta terminada
+      description: Solo el inquilino, una vez, cuando la renta ya tiene fecha de fin.
+      security: [{ sanctum: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Review' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /comments/{comment}:
+    parameters: [{ name: comment, in: path, required: true, schema: { type: integer } }]
+    patch:
+      operationId: updateReview
+      tags: [Reseñas]
+      summary: Editar mi reseña
+      security: [{ sanctum: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Review' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      operationId: deleteReview
+      tags: [Reseñas]
+      summary: Eliminar reseña (autor o staff)
+      security: [{ sanctum: [] }]
+      responses:
+        '204': { description: Eliminada }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /real-estates/{realEstate}/messages:
+    parameters: [{ $ref: '#/components/parameters/RealEstateId' }]
+    post:
+      operationId: sendMessage
+      security: []
+      tags: [Mensajes]
+      summary: Contactar al propietario
+      description: Público. Máximo 5 por minuto por IP.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MessageInput' }
+      responses:
+        '201':
+          description: Mensaje enviado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Message' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /me/messages:
+    get:
+      operationId: myMessages
+      tags: [Mensajes]
+      summary: Mi bandeja
+      security: [{ sanctum: [] }]
+      parameters: [{ $ref: '#/components/parameters/Page' }]
+      responses:
+        '200':
+          description: Lista paginada
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/Message' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /messages/{message}:
+    delete:
+      operationId: deleteMessage
+      tags: [Mensajes]
+      summary: Eliminar mensaje (destinatario o admin)
+      security: [{ sanctum: [] }]
+      parameters: [{ name: message, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '204': { description: Eliminado }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [Usuarios]
+      summary: Listar usuarios (staff)
+      security: [{ sanctum: [] }]
+      parameters:
+        - { name: search, in: query, schema: { type: string }, description: Nombre o email }
+        - { name: role, in: query, schema: { $ref: '#/components/schemas/Role' } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { $ref: '#/components/parameters/Page' }
+      responses:
+        '200':
+          description: Lista paginada
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/User' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /users/{user}:
+    parameters: [{ name: user, in: path, required: true, schema: { type: integer } }]
+    get:
+      operationId: getUser
+      tags: [Usuarios]
+      summary: Ver usuario (él mismo o staff)
+      security: [{ sanctum: [] }]
+      responses:
+        '200':
+          description: Usuario
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserEnvelope' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    patch:
+      operationId: updateUser
+      tags: [Usuarios]
+      summary: Actualizar usuario
+      description: '`role` solo lo puede enviar un admin y nunca sobre su propia cuenta.'
+      security: [{ sanctum: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/UserPatch' }
+          application/json:
+            schema: { $ref: '#/components/schemas/UserPatch' }
+      responses:
+        '200':
+          description: Usuario actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserEnvelope' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      operationId: deleteUser
+      tags: [Usuarios]
+      summary: Eliminar usuario (admin, nunca a sí mismo)
+      security: [{ sanctum: [] }]
+      responses:
+        '204': { description: Eliminado }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    sanctum:
+      type: http
+      scheme: bearer
+      description: Token de `POST /auth/login` o `POST /auth/register`.
+
+  parameters:
+    RealEstateId: { name: realEstate, in: path, required: true, schema: { type: integer } }
+    RentalId: { name: rental, in: path, required: true, schema: { type: integer } }
+    Page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+
+  responses:
+    Token:
+      description: Token de acceso
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              token: { type: string, example: '3|Xb9…' }
+              token_type: { type: string, example: Bearer }
+              user: { $ref: '#/components/schemas/User' }
+    RealEstate:
+      description: Inmueble
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data: { $ref: '#/components/schemas/RealEstate' }
+    Rental:
+      description: Renta
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data: { $ref: '#/components/schemas/Rental' }
+    RentalList:
+      description: Rentas
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data: { type: array, items: { $ref: '#/components/schemas/Rental' } }
+    Review:
+      description: Reseña
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data: { $ref: '#/components/schemas/Review' }
+    Unauthenticated:
+      description: Falta el token o es inválido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { message: Unauthenticated. }
+    Forbidden:
+      description: La policy no permite la acción
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { message: This action is unauthorized. }
+    NotFound:
+      description: Recurso inexistente
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { message: Recurso no encontrado. }
+    ValidationError:
+      description: Error de validación
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string, example: El campo título es obligatorio. }
+              errors:
+                type: object
+                additionalProperties: { type: array, items: { type: string } }
+                example: { title: [El campo título es obligatorio.], address.city: [El campo ciudad es obligatorio.] }
+    TooManyRequests:
+      description: Límite de peticiones excedido (ver cabecera Retry-After)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        message: { type: string }
+
+    Paginated:
+      type: object
+      properties:
+        links:
+          type: object
+          properties:
+            first: { type: string, nullable: true }
+            last: { type: string, nullable: true }
+            prev: { type: string, nullable: true }
+            next: { type: string, nullable: true }
+        meta:
+          type: object
+          properties:
+            current_page: { type: integer }
+            from: { type: integer, nullable: true }
+            last_page: { type: integer }
+            per_page: { type: integer }
+            to: { type: integer, nullable: true }
+            total: { type: integer }
+            path: { type: string }
+
+    Role:
+      type: string
+      enum: [admin, mod, user]
+
+    RealEstateType:
+      type: string
+      enum: [Casa, Departamento, Oficina]
+
+    User:
+      type: object
+      properties:
+        id: { type: integer, example: 2 }
+        name: { type: string, example: Oliver Mondragon }
+        photo_url: { type: string, format: uri }
+        role: { $ref: '#/components/schemas/Role' }
+        email: { type: string, format: email, description: Solo para el propio usuario o el staff }
+        phone: { type: string, nullable: true, description: Solo para el propio usuario o el staff }
+        created_at: { type: string, format: date-time }
+
+    UserEnvelope:
+      type: object
+      properties:
+        data: { $ref: '#/components/schemas/User' }
+
+    Owner:
+      type: object
+      description: Datos públicos de contacto del propietario o inquilino
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        phone: { type: string, nullable: true }
+        photo_url: { type: string, format: uri }
+
+    Address:
+      type: object
+      properties:
+        address: { type: string, example: 'Barrio San José #111' }
+        zipcode: { type: string, example: '24040' }
+        city: { type: string, example: San Francisco de Campeche }
+        state: { type: string, example: Campeche }
+        country: { type: string, example: México }
+        x: { type: number, description: Latitud, example: 19.833721 }
+        y: { type: number, description: Longitud, example: -90.538475 }
+
+    Photo:
+      type: object
+      properties:
+        id: { type: integer }
+        url: { type: string, format: uri }
+
+    RealEstate:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        title: { type: string, example: Casa cerca de la playa }
+        description: { type: string, nullable: true }
+        type: { $ref: '#/components/schemas/RealEstateType' }
+        size: { type: number, description: m² }
+        rooms: { type: integer }
+        bathrooms: { type: integer }
+        price: { type: number, description: Renta mensual en MXN, example: 18500 }
+        has_garage: { type: boolean }
+        has_garden: { type: boolean }
+        has_patio: { type: boolean }
+        is_occupied: { type: boolean, description: Calculado a partir de las rentas vigentes }
+        address: { $ref: '#/components/schemas/Address' }
+        photos: { type: array, items: { $ref: '#/components/schemas/Photo' } }
+        owner: { $ref: '#/components/schemas/Owner' }
+        pdf_url: { type: string, format: uri, description: Ficha en PDF con código QR }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    AddressInput:
+      type: object
+      required: [address, zipcode, city, state, country, x, y]
+      properties:
+        address: { type: string, maxLength: 254 }
+        zipcode: { type: string, maxLength: 20 }
+        city: { type: string, maxLength: 100 }
+        state: { type: string, description: 'Uno de los 32 estados de México (Address::STATES)', example: Jalisco }
+        country: { type: string, maxLength: 100 }
+        x: { type: number, minimum: -90, maximum: 90 }
+        y: { type: number, minimum: -180, maximum: 180 }
+
+    RealEstateInput:
+      type: object
+      required: [title, type, size, rooms, bathrooms, price, address, 'photos[]']
+      properties:
+        title: { type: string, maxLength: 255 }
+        description: { type: string, maxLength: 5000 }
+        type: { $ref: '#/components/schemas/RealEstateType' }
+        size: { type: number, minimum: 1 }
+        rooms: { type: integer, minimum: 0, maximum: 50 }
+        bathrooms: { type: integer, minimum: 0, maximum: 50 }
+        price: { type: number, minimum: 0 }
+        has_garage: { type: boolean }
+        has_garden: { type: boolean }
+        has_patio: { type: boolean }
+        is_occupied: { type: boolean }
+        address: { $ref: '#/components/schemas/AddressInput' }
+        photos[]:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items: { type: string, format: binary }
+          description: jpg, png o webp de hasta 4 MB
+
+    RealEstatePatch:
+      type: object
+      description: Igual que RealEstateInput pero todos los campos son opcionales y sin fotos.
+      properties:
+        title: { type: string }
+        description: { type: string, nullable: true }
+        type: { $ref: '#/components/schemas/RealEstateType' }
+        size: { type: number }
+        rooms: { type: integer }
+        bathrooms: { type: integer }
+        price: { type: number }
+        has_garage: { type: boolean }
+        has_garden: { type: boolean }
+        has_patio: { type: boolean }
+        is_occupied: { type: boolean }
+        address:
+          type: object
+          properties:
+            address: { type: string }
+            zipcode: { type: string }
+            city: { type: string }
+            state: { type: string }
+            country: { type: string }
+            x: { type: number }
+            y: { type: number }
+      example: { price: 17000, address: { city: Coyoacán } }
+
+    Rental:
+      type: object
+      properties:
+        id: { type: integer }
+        real_estate_id: { type: integer }
+        rent_start: { type: string, format: date }
+        rent_end: { type: string, format: date, nullable: true, description: null = renta vigente }
+        reason_end: { type: string, nullable: true }
+        tenant: { $ref: '#/components/schemas/Owner' }
+        real_estate:
+          type: object
+          properties:
+            id: { type: integer }
+            title: { type: string }
+        review: { $ref: '#/components/schemas/Review' }
+        created_at: { type: string, format: date-time }
+
+    RentalInput:
+      type: object
+      required: [user_id, rent_start]
+      properties:
+        user_id: { type: integer, description: Inquilino }
+        rent_start: { type: string, format: date }
+        rent_end: { type: string, format: date, nullable: true, description: Posterior a rent_start }
+        reason_end: { type: string, nullable: true, maxLength: 1000 }
+
+    Review:
+      type: object
+      properties:
+        id: { type: integer }
+        rental_id: { type: integer }
+        comment: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        author:
+          type: object
+          properties:
+            id: { type: integer }
+            name: { type: string }
+            photo_url: { type: string, format: uri }
+        created_at: { type: string, format: date-time }
+
+    ReviewInput:
+      type: object
+      required: [comment, rating]
+      properties:
+        comment: { type: string, minLength: 6, maxLength: 1000 }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+
+    Message:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        message: { type: string }
+        real_estate:
+          type: object
+          nullable: true
+          properties:
+            id: { type: integer }
+            title: { type: string }
+        created_at: { type: string, format: date-time }
+
+    MessageInput:
+      type: object
+      required: [name, email, phone, message]
+      properties:
+        name: { type: string, maxLength: 255 }
+        email: { type: string, format: email }
+        phone: { type: string, pattern: '^\d{10}$' }
+        message: { type: string, maxLength: 500 }
+
+    RegisterInput:
+      type: object
+      required: [name, email, password, password_confirmation]
+      properties:
+        name: { type: string, maxLength: 255 }
+        email: { type: string, format: email, description: En minúsculas }
+        phone: { type: string, pattern: '^\d{10}$' }
+        password: { type: string, minLength: 8 }
+        password_confirmation: { type: string }
+        device_name: { type: string }
+
+    UserPatch:
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string, nullable: true }
+        photo: { type: string, format: binary }
+        role: { $ref: '#/components/schemas/Role' }
