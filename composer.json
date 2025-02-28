@@ -1,7 +1,7 @@
 {
     "name": "laravel/laravel",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "UrbanInmo: plataforma de renta de inmuebles con Laravel 11, Livewire 3 y API REST.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
